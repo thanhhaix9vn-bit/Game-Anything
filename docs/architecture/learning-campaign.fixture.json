@@ -1,0 +1,270 @@
+{
+  "schemaVersion": "1.0",
+  "campaign": {
+    "id": "demo-unit",
+    "revision": 1,
+    "unitId": "demo-unit",
+    "title": "Synthetic campaign",
+    "knowledgeRefs": [
+      "demo-k@r1"
+    ],
+    "objectiveRefs": [
+      "demo-o@r1"
+    ],
+    "activityRefs": [
+      "demo-a@r1"
+    ],
+    "arcRefs": [
+      "demo-arc@r1"
+    ]
+  },
+  "sources": [
+    {
+      "id": "demo-source",
+      "revision": 1,
+      "title": "Invented test source",
+      "access": "restricted",
+      "contentDigest": "39631bb5e5dc9326b23f8c00bf43440a84ce711315c6b799de554c56aa04d133"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "demo-e",
+      "revision": 1,
+      "sourceRef": "demo-source@r1",
+      "locator": {
+        "section": "Synthetic section",
+        "printedPage": 1,
+        "pdfPage": 2
+      },
+      "verification": "map_reviewed"
+    }
+  ],
+  "knowledge": [
+    {
+      "id": "demo-k",
+      "revision": 1,
+      "statement": "Synthetic test claim only.",
+      "origin": "textbook_evidence",
+      "evidenceRefs": [
+        "demo-e@r1"
+      ],
+      "reviewState": "approved"
+    }
+  ],
+  "objectives": [
+    {
+      "id": "demo-o",
+      "revision": 1,
+      "description": "Link an invented claim to its source.",
+      "knowledgeRefs": [
+        "demo-k@r1"
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "demo-a",
+      "revision": 1,
+      "title": "Synthetic activity",
+      "packageId": "demo-package",
+      "packageDigest": "e0e038fa991956be71c217d9b46be3e6ff31febaf704d9f33d752597d3252e9b",
+      "adapterVersion": "1",
+      "objectiveRefs": [
+        "demo-o@r1"
+      ],
+      "knowledgeRefs": [
+        "demo-k@r1"
+      ],
+      "bindings": [
+        {
+          "mechanicId": "link",
+          "actionTag": "link:follow",
+          "objectiveRef": "demo-o@r1",
+          "knowledgeRefs": [
+            "demo-k@r1"
+          ],
+          "criterionId": "link-c"
+        }
+      ]
+    }
+  ],
+  "storyArcs": [
+    {
+      "id": "demo-arc",
+      "revision": 1,
+      "chapterRefs": [
+        "demo-ch@r1"
+      ],
+      "entryQuestRef": "demo-q@r1",
+      "endingIds": [
+        "end"
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "demo-ch",
+      "revision": 1,
+      "arcRef": "demo-arc@r1",
+      "questRefs": [
+        "demo-q@r1"
+      ],
+      "prerequisites": []
+    }
+  ],
+  "quests": [
+    {
+      "id": "demo-q",
+      "revision": 1,
+      "chapterRef": "demo-ch@r1",
+      "activityRefs": [
+        "demo-a@r1"
+      ],
+      "prerequisites": [],
+      "choices": [
+        {
+          "id": "finish",
+          "targetType": "ending",
+          "target": "end",
+          "setFlags": {
+            "route": "finish"
+          }
+        }
+      ]
+    }
+  ],
+  "reviews": [
+    {
+      "id": "review-knowledge",
+      "targetType": "knowledge",
+      "targetRef": "demo-k@r1",
+      "targetHash": "d1ef0a0e1bd5d5794c438ca4d6412e99893a832c7cb9888eb32a168c9cf5a49e",
+      "decision": "approved",
+      "reviewerId": "demo-teacher",
+      "recordedAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "review-objective",
+      "targetType": "objective",
+      "targetRef": "demo-o@r1",
+      "targetHash": "62f17d82b3d6b81a5dc3597bfcf8499f951a71447a530acc09fd95765fa17bcd",
+      "decision": "approved",
+      "reviewerId": "demo-teacher",
+      "recordedAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "review-activity",
+      "targetType": "activity",
+      "targetRef": "demo-a@r1",
+      "targetHash": "aeab1308fd84cc8e5d344db9725a10a88be960f1b0d118eaeef32b0d9dee90e2",
+      "decision": "approved",
+      "reviewerId": "demo-teacher",
+      "recordedAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "review-quest",
+      "targetType": "quest",
+      "targetRef": "demo-q@r1",
+      "targetHash": "57bf085220877ea880d3cfd6baa3674cdf250afda571b25b541e49bfc2b817ca",
+      "decision": "approved",
+      "reviewerId": "demo-teacher",
+      "recordedAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "review-chapter",
+      "targetType": "chapter",
+      "targetRef": "demo-ch@r1",
+      "targetHash": "054d32ac0eafb8986f03345168162f9aacb2f5fc9433ec1fa64a4d7bbb71865f",
+      "decision": "approved",
+      "reviewerId": "demo-teacher",
+      "recordedAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "review-arc",
+      "targetType": "arc",
+      "targetRef": "demo-arc@r1",
+      "targetHash": "d93ae230a985c613199edee520068c7e57e2db890939ae94494e4ff06dbcf6ee",
+      "decision": "approved",
+      "reviewerId": "demo-teacher",
+      "recordedAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "review-campaign",
+      "targetType": "campaign",
+      "targetRef": "demo-unit@r1",
+      "targetHash": "93bf6bb341cb85f13764ff51bc7d091bf697ba66971e1d5b93b74d885bc429f1",
+      "decision": "approved",
+      "reviewerId": "demo-teacher",
+      "recordedAt": "2026-01-01T00:00:00Z"
+    }
+  ],
+  "publications": [
+    {
+      "id": "demo-pub",
+      "campaignRef": "demo-unit@r1",
+      "reviewIds": [
+        "review-knowledge",
+        "review-objective",
+        "review-activity",
+        "review-quest",
+        "review-chapter",
+        "review-arc",
+        "review-campaign"
+      ],
+      "manifestHash": "8797195ad2885caafee468c0c39ccddaeae16bafb733593ff192570c91660617"
+    }
+  ],
+  "attempts": [
+    {
+      "id": "demo-attempt",
+      "publicationId": "demo-pub",
+      "activityRef": "demo-a@r1",
+      "mode": "adventure",
+      "runId": "demo-run",
+      "questRef": "demo-q@r1",
+      "status": "completed",
+      "score": 75,
+      "evidence": [
+        {
+          "objectiveRef": "demo-o@r1",
+          "knowledgeRefs": [
+            "demo-k@r1"
+          ],
+          "criterionId": "link-c",
+          "status": "pending"
+        }
+      ],
+      "recordedAt": "2026-01-01T00:01:00Z",
+      "progressId": "demo-run"
+    }
+  ],
+  "progress": [
+    {
+      "id": "demo-run",
+      "publicationId": "demo-pub",
+      "revision": 1,
+      "completedQuestRefs": [
+        "demo-q@r1"
+      ],
+      "flags": {
+        "route": "finish"
+      },
+      "attemptIds": [
+        "demo-attempt"
+      ],
+      "mode": "adventure"
+    }
+  ],
+  "assessments": [
+    {
+      "id": "demo-assessment",
+      "attemptId": "demo-attempt",
+      "objectiveRef": "demo-o@r1",
+      "criterionId": "link-c",
+      "status": "demonstrated",
+      "reviewerId": "demo-teacher",
+      "recordedAt": "2026-01-01T00:02:00Z"
+    }
+  ]
+}

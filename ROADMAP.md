@@ -20,6 +20,12 @@ This roadmap is a staged planning baseline, not authorization to implement every
 - [x] Investigate Windows rule-source failures and document safe remediation options.
 - [x] Draft the [Unit 6 Game Package design](docs/reports/UNIT_06_GAME_PACKAGE_DESIGN.md) for owner review.
 - [x] Document the Unit 6 design review and [G1 specification](docs/reports/UNIT_06_G1_IMPLEMENTATION_SPEC.md).
+- [x] Document the proposed [Learning Campaign architecture](docs/reports/LEARNING_CAMPAIGN_ARCHITECTURE_REVIEW.md).
+- [x] Obtain owner approval of the Learning Campaign architecture direction (D-010).
+- [x] Specify the [campaign data contract](docs/architecture/LEARNING_CAMPAIGN_DATA_CONTRACT.md) and [Classroom integration boundary](docs/architecture/CLASSROOM_MODE_INTEGRATION.md), with synthetic schema validation.
+- [x] Run the independent [Learning Campaign contract spike](docs/architecture/LEARNING_CAMPAIGN_CONTRACT_SPIKE_REPORT.md) with synthetic rules and the upstream kernel.
+- [ ] Review spike findings and remaining run-state, runtime, privacy and storage choices before implementation.
+- [ ] Resolve detailed campaign persistence, publication and integration choices before implementation.
 - [ ] Obtain owner and teacher review of G1 scope, scoring, source coverage and integration options before implementation.
 - [ ] Follow up on Windows test environment issues.
 - [ ] Decide initial document formats and local/cloud processing boundaries.
@@ -42,6 +48,8 @@ See the [Phase 0 survey](docs/reports/PHASE_0_CURRENT_REPOSITORY_SURVEY.md), [Un
 - [ ] Demonstrate the complete workflow with the Unit 6 pilot.
 
 **Exit criteria:** A teacher can provide a supported learning material, inspect traceable extracted knowledge, generate and play a game, review it and approve it for publication.
+
+The campaign review proposes standalone activities first, followed by a Classroom shell and an optional Adventure pilot after separate approval. Unit 6 G1–G3 can remain independent. See the review for proposed acceptance gates.
 
 ## Phase 2 — Document quality and authoring improvements
 

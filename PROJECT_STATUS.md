@@ -49,6 +49,8 @@ Selected Node tests returned 10 passed and 5 failed on the Windows environment. 
 - The [Windows investigation](docs/reports/WINDOWS_RULE_SOURCES_INVESTIGATION.md) identifies a path-casing mismatch in the tested sandbox and symlink permission failures.
 - The [Unit 6 game package design](docs/reports/UNIT_06_GAME_PACKAGE_DESIGN.md) proposes three complementary games, a knowledge coverage matrix and an incremental integration plan. Owner review is pending.
 - The design review and [G1 implementation specification](docs/reports/UNIT_06_G1_IMPLEMENTATION_SPEC.md) define four proposed cases, accepted evidence, scoring and test scenarios. Teacher and owner approval remain pending.
+- The [Learning Campaign architecture review](docs/reports/LEARNING_CAMPAIGN_ARCHITECTURE_REVIEW.md) proposes shared knowledge and progress contracts for independent Classroom activities and an optional Adventure journey. The owner approved this direction in D-010.
+- The [data contract](docs/architecture/LEARNING_CAMPAIGN_DATA_CONTRACT.md) and [Classroom boundary](docs/architecture/CLASSROOM_MODE_INTEGRATION.md) specify versioned entities, a synthetic schema fixture and Unit 6 compatibility. These are documentation contracts, not a runtime implementation.
 - D-007 and D-008 remain open or proposed as recorded in `DECISIONS.md`.
 - No MVP implementation has started.
 - The local Codex worktree must be checked before further implementation work.
@@ -59,7 +61,8 @@ Selected Node tests returned 10 passed and 5 failed on the Windows environment. 
 2. Review the Unit 6 schema spike and its proposed small adapter task.
 3. Review the mapping results and resolve source access, teacher-review and provenance conventions before integrating the adapter.
 4. Finalize MVP scope, document formats, AI provider strategy, privacy model and acceptance criteria.
-5. Begin implementation only after owner approval, in small and reviewable increments.
+5. Resolve the remaining campaign persistence, publication and integration decisions without making RPG work a prerequisite for G1–G3.
+6. Begin implementation only after owner approval, in small and reviewable increments.
 
 ### Unit 6 schema spike results
 
@@ -84,6 +87,26 @@ Selected Node tests returned 10 passed and 5 failed on the Windows environment. 
 - Revised G1 evidence coverage, clarified alternative G2 plans and the G3 writing rubric, and mapped all ten learning outcomes.
 - Documented G1 states, proposed content, scoring, storage, edge cases and acceptance tests. No game code or integration architecture was selected.
 - Next, obtain owner and teacher review of the specification and resolve D-008 before implementation. D-007 remains open. Phase 0 remains open.
+
+### Learning Campaign architecture review
+
+- Added the architecture review and updated project tracking. No application code, schemas, templates or dependencies changed.
+- The proposal preserves standalone G1–G3 and defers Adventure implementation. No campaign runtime or publication exists as a result of this review.
+- The owner approved the architecture direction in D-010. D-007 remains Open, D-008 Proposed and D-009 Deferred. Phase 0 remains open.
+
+### Learning Campaign contract and Classroom specification
+
+- Added two architecture documents, a JSON Schema and synthetic fixture. Narrowed Git ignore exceptions to these files and the approved architecture report.
+- PowerShell Test-Json passed for schema syntax and the fixture. The documented semantic check passed on the fixture and rejected nine negative mutations. Unit 6 mapping tests passed 16/16.
+- No runtime, upstream schema or dependency changed. Browser integration, production storage, permissions and source verification remain untested. D-007/D-008/D-009 retain their statuses.
+- Next, review the independent contract spike proposed in the Classroom specification before authorizing implementation.
+
+### Learning Campaign contract spike
+
+- Added the independent [contract spike](experiments/learning-campaign-contract-spike/README.md) and [results report](docs/architecture/LEARNING_CAMPAIGN_CONTRACT_SPIKE_REPORT.md). The prototype uses the upstream kernel with synthetic rules and in-memory campaign state.
+- Node contract tests: 21 passed, 0 failed. PowerShell Test-Json independently accepted the base and three Unit 6 fixtures and rejected three malformed variants.
+- Browser integration, durable storage, authentication and source verification remain unverified. The report proposes run/event and review refinements without changing the official schema.
+- Next, review the proposed contract refinements before testing a specific game package. D-010 remains Confirmed, D-007 Open, D-008 Proposed and D-009 Deferred. Phase 0 remains open.
 
 ## Reporting rule
 

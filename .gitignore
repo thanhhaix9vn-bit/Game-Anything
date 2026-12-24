@@ -39,6 +39,18 @@ __pycache__/
 *.pyc
 
 /docs/
+!/docs/
+/docs/*
+!/docs/architecture/
+/docs/architecture/*
+!/docs/architecture/LEARNING_CAMPAIGN_DATA_CONTRACT.md
+!/docs/architecture/CLASSROOM_MODE_INTEGRATION.md
+!/docs/architecture/learning-campaign.schema.json
+!/docs/architecture/learning-campaign.fixture.json
+!/docs/architecture/LEARNING_CAMPAIGN_CONTRACT_SPIKE_REPORT.md
+!/docs/reports/
+/docs/reports/*
+!/docs/reports/LEARNING_CAMPAIGN_ARCHITECTURE_REVIEW.md
 
 /eval/agents/data/
 /eval/agents/snapshots/

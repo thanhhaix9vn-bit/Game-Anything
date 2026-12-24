@@ -58,3 +58,11 @@ This file records decisions confirmed by the project owner. Proposals and unreso
 
 **Status:** Deferred  
 **Decision:** Do not make full class management, assignment tracking, or learning analytics a prerequisite for the first MVP. Revisit after the core material-to-game workflow is proven.
+
+## D-010 — Learning Campaign architecture
+
+**Status:** Confirmed
+
+**Decision:** Approve the [Learning Campaign architecture](docs/reports/LEARNING_CAMPAIGN_ARCHITECTURE_REVIEW.md) as the design direction. A Unit can support independent Classroom activities and an optional Adventure journey using shared knowledge, objectives, evidence references and progress contracts.
+
+**Scope:** Keep Unit 6 G1–G3 independently developable. Add campaign orchestration incrementally outside the upstream core. Approval does not select a concrete runtime integration, storage backend, AI provider or publication policy, and does not authorize implementation or release. D-007 and D-008 remain unconfirmed and D-009 remains deferred.
