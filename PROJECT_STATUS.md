@@ -33,3 +33,7 @@ See the [direction refinement report](docs/reports/PRODUCT_DIRECTION_REFINEMENT_
 for audit, test results and limitations.
 See the [contextual guidance implementation report](docs/reports/CONTEXTUAL_GUIDANCE_IMPLEMENTATION_REPORT.md)
 for this increment and its screenshots.
+See the [repository game research and G1 review](docs/reports/REPOSITORY_GAME_RESEARCH_AND_G1_REVIEW.md)
+for the 25-game inventory, template audit, selected gameplay studies and G1
+recommendations. This is a research report; it does not authorize gameplay or
+architecture changes.

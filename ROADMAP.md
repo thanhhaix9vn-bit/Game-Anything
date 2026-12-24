@@ -18,6 +18,11 @@ integrating a production backend. Phase 0 remains open.
 - [ ] Validate a second subject using the same logical contract and a suitable mechanic.
 - [ ] Design and verify authenticated review and publication before public release.
 - [ ] Demonstrate source ingestion through a reviewed playable activity.
+- [x] Survey repository games/templates and review G1 gameplay, visual design,
+      reusable mechanics and research limitations. See
+      [repository game research](docs/reports/REPOSITORY_GAME_RESEARCH_AND_G1_REVIEW.md).
+- [ ] Review the G1 redesign recommendations with the project owner before
+      selecting a new gameplay loop or changing game code.
 
 ## Later increments
 
