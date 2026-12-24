@@ -11,6 +11,8 @@ integrating a production backend. Phase 0 remains open.
 
 - [x] Implement G1 standalone with guided play, local resume and replay.
 - [x] Separate Vietnamese interface guidance from English learning content.
+- [x] Replace the separate H1 instruction block with reusable contextual
+      coachmarks; support adaptive hints, skip/reopen, reload and mobile layout.
 - [x] Remove teacher-gated play from G1 and retain optional content review.
 - [ ] Obtain direct textbook review and unassisted learner usability observations.
 - [ ] Validate a second subject using the same logical contract and a suitable mechanic.

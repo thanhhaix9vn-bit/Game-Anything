@@ -13,6 +13,7 @@ async function shot(page, name) {
 }
 const click = (p, name) => p.getByRole('button', { name, exact: true }).click();
 const heading = (p, name) => p.getByRole('heading', { name, exact: true }).waitFor();
+const guideTitle = (p, name) => p.locator('#contextual-guide strong').getByText(name, { exact: true }).waitFor();
 async function start(p) {
   await click(p, 'Start guided play');
   await click(p, 'Begin investigation');
@@ -35,12 +36,18 @@ try {
   assert.equal(await frame.getByRole('button', { name: /Classroom play|Chơi trên lớp/ }).count(), 0);
   await frame.locator('#language').click();
   await start(frame);
-  await heading(frame, 'Explore the scene');
+  await guideTitle(frame, 'Mission objective');
+  assert.equal(await frame.locator('#contextual-guide').isVisible(), true);
+  assert.equal(await frame.locator('#contextual-guide').evaluate(node => {
+    const target = document.querySelector('[data-guide-step="scene"]');
+    const a = node.getBoundingClientRect(), b = target.getBoundingClientRect();
+    return a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top;
+  }), true);
   assert.ok(await frame.getByRole('button', { name: 'Submit finding' }).isDisabled());
   await click(frame, 'Inspect Landscape');
-  await heading(frame, 'Open a source card');
+  await guideTitle(frame, 'Open an evidence card');
   await frame.locator('.evidence-card[data-action="inspect-U6-K03"]').click();
-  await heading(frame, 'Read the source');
+  await guideTitle(frame, 'Read and check the source');
   await click(frame, 'I read the source · Continue');
   await click(frame, 'Natural');
   await click(frame, 'Link to General rule');
@@ -80,6 +87,12 @@ try {
   await frame.getByText('First-pass score 75 / 100.', { exact: false }).waitFor();
   await click(frame, 'Show copyable report');
   assert.match(await frame.getByLabel('Copyable result').inputValue(), /not_assessed/);
+  assert.deepEqual(await frame.locator('body').evaluate(() => ({
+    hasEvents: Object.keys(localStorage).some(key => key.includes(':event:')),
+    guideInAttemptLog: Object.keys(localStorage).some(key => key.includes(':guide:')),
+    completedGuide: Object.keys(sessionStorage).some(key => key.includes(':guide:') &&
+      JSON.parse(sessionStorage.getItem(key)).status === 'completed'),
+  })), { hasEvents: true, guideInAttemptLog: false, completedGuide: true });
   await click(frame, 'New attempt');
   assert.deepEqual(errors, []);
   console.log('PASS GameHub guided H1, wrong choice/link, correction, four dossiers and first-pass score');
@@ -93,31 +106,40 @@ try {
   await page.locator('#language').click();
   await shot(page, 'home-guide-vi');
   await page.locator('#language').click();
-  await click(page, 'Pause guide');
-  await page.getByText('Guide paused', { exact: true }).waitFor();
-  await click(page, 'Resume H1 guide');
-  await click(page, 'Skip guide');
-  await page.getByText('Guide skipped', { exact: true }).waitFor();
+  await page.waitForFunction(() => document.querySelector('.guide-idle-hint'));
+  const extraHint = page.locator('#contextual-guide').getByRole('button', { name: 'Need a hint?' });
+  await extraHint.focus(); await extraHint.press('Enter');
+  await page.getByText('Read the mission brief before choosing a marker.', { exact: true }).waitFor();
+  const dismiss = page.getByRole('button', { name: 'Hide guidance' });
+  await dismiss.focus(); await dismiss.press('Escape');
+  assert.equal(await page.locator('#contextual-guide').isVisible(), false);
+  assert.equal(await page.evaluate(() => {
+    const key = Object.keys(sessionStorage).find(k => k.includes(':guide:'));
+    return JSON.parse(sessionStorage.getItem(key)).status;
+  }), 'paused');
+  await click(page, 'Guidance');
+  await guideTitle(page, 'Mission objective');
+  await click(page, 'Skip guidance');
+  assert.equal(await page.locator('#contextual-guide').isVisible(), false);
+  assert.equal(await page.evaluate(() => {
+    const key = Object.keys(sessionStorage).find(k => k.includes(':guide:'));
+    return JSON.parse(sessionStorage.getItem(key)).status;
+  }), 'skipped');
   await page.reload();
   await page.getByText('Local attempt history · Lịch sử tại máy').click();
   await click(page, 'Resume');
-  await page.getByText('Guide skipped', { exact: true }).waitFor();
-  await click(page, 'How to play');
-  await click(page, 'Close');
-  await page.getByText('Guide skipped', { exact: true }).waitFor();
-  await click(page, 'How to play');
-  await page.getByRole('dialog').getByRole('button', { name: 'Resume H1 guide' }).click();
+  assert.equal(await page.locator('#contextual-guide').isVisible(), false);
+  await click(page, 'Guidance');
+  await guideTitle(page, 'Mission objective');
   const marker = page.getByRole('button', { name: 'Inspect Landscape', exact: true });
   await marker.focus(); await marker.press('Enter');
-  await click(page, 'How to play');
-  await click(page, 'Close');
-  await heading(page, 'Open a source card');
+  await guideTitle(page, 'Open an evidence card');
   await click(page, 'U6-K01');
   await shot(page, 'guide-source');
   await page.reload();
   await page.getByText('Local attempt history · Lịch sử tại máy').click();
   await click(page, 'Resume');
-  await heading(page, 'Read the source');
+  await guideTitle(page, 'Read and check the source');
   await click(page, 'I read the source · Continue');
   await click(page, 'Both natural and cultural');
   await click(page, 'Link to General rule');
@@ -139,9 +161,9 @@ try {
   await other.locator('#language').click();
   await other.getByText('Local attempt history · Lịch sử tại máy').click();
   await other.getByRole('button', { name: 'Resume' }).first().click();
-  await other.getByText('Guide paused', { exact: true }).waitFor();
-  await click(other, 'Resume H1 guide');
-  await heading(other, 'Explore the scene');
+  assert.equal(await other.locator('#contextual-guide').isVisible(), false);
+  await click(other, 'Guidance');
+  await guideTitle(other, 'Mission objective');
   await click(page, 'I read the source · Continue');
   await click(page, 'Both natural and cultural');
   await click(other, 'Inspect Landscape');
@@ -149,10 +171,10 @@ try {
   await other.close();
   await click(page, 'Remove local confirmation');
   await click(page, 'Link to General rule');
-  await heading(page, 'Submit your finding');
+  await guideTitle(page, 'Submit your finding');
   await page.reload();
   await click(page, 'Continue learning');
-  await heading(page, 'Submit your finding');
+  await guideTitle(page, 'Submit your finding');
   console.log('PASS pause, skip, help, resume, reload, optional review, conflict and home continuation');
 
   const legacy = await desktop.newPage();

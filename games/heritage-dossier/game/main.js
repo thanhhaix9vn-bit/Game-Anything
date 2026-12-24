@@ -36,6 +36,24 @@
   const memory = new Map();
   let fingerprint = null, approved = false, active = null, api, persistent = true, hintCase = null, hintLevel = 0;
   const training = window.HeritageGuide;
+  const coach = window.ContextualGuide.mount($('contextual-guide'), {
+    steps: training.steps, order: training.order, language: () => locale.language,
+    idleDelay: 18000,
+    placement: (rect, size, viewport) => {
+      const width = Math.min(330, viewport.width - 24);
+      if (viewport.width <= 480)
+        return { placement: 'bottom', left: 12, top: Math.max(12, viewport.height - size.height - 12), width };
+      const left = active?.guide?.step === 'feedback'
+        ? viewport.width - width - 12
+        : Math.max(12, Math.min(viewport.width - width - 12, rect.left + rect.width / 2 - width / 2));
+      return { placement: active?.guide?.step === 'feedback' ? 'right' : 'top', left,
+        top: Math.max(12, Math.min(viewport.height * 0.08, viewport.height - size.height - 12)), width };
+    },
+    labels: () => locale.language === 'vi'
+      ? { step: 'Bước', hint: 'Gợi ý thêm', moreHint: 'Gợi ý tiếp', idleHint: 'Cần gợi ý?', dismiss: 'Ẩn hướng dẫn', skip: 'Bỏ qua hướng dẫn', aria: 'Hướng dẫn theo ngữ cảnh' }
+      : { step: 'Step', hint: 'More help', moreHint: 'Another hint', idleHint: 'Need a hint?', dismiss: 'Hide guidance', skip: 'Skip guidance', aria: 'Contextual guidance' },
+    onDismiss: () => guideChange('paused'), onSkip: () => guideChange('skipped'),
+  });
   const checks = [
     'Đã đối chiếu diễn giải và vị trí trang với nguồn được phép sử dụng.',
     'Đã kiểm tra cả đáp án thay thế, tiêu chí và phản hồi của bốn hồ sơ.',
@@ -94,10 +112,19 @@
   function scene(d, s) {
     const info = sceneInfo[d.id], wrap = el('section', undefined, 'field-scene');
     const stage = el('div', undefined, 'scene-stage');
-    add(stage, art(d.id.toLowerCase(), '0 0 800 340', 'scene-art'));
+    const illustration = art(d.id.toLowerCase(), '0 0 800 340', 'scene-art');
+    if (window.innerWidth <= 480) {
+      stage.style.display = 'flex'; stage.style.flexWrap = 'wrap'; stage.style.paddingBottom = '.35rem';
+      illustration.style.flex = '0 0 100%';
+    }
+    add(stage, illustration);
     for (const [label, card, x, y] of info.points) {
       const b = highlight(actionButton('Inspect ' + label, 'inspect-' + card, 'hotspot', 'scene'), 'scene');
       b.style.left = x + '%'; b.style.top = y + '%';
+      if (window.innerWidth <= 480) {
+        b.style.position = 'static'; b.style.transform = 'none'; b.style.minHeight = '44px';
+        b.style.flex = '1 1 40%'; b.style.whiteSpace = 'normal'; b.style.margin = '.15rem';
+      }
       b.setAttribute('aria-pressed', String(s.openCard === card)); add(stage, b);
     }
     add(wrap, stage, el('p', 'Illustrated scenario · Select a marker to open a source card. Artwork is fictional.', 'scene-caption'));
@@ -154,6 +181,10 @@
     return inH1() && (state().phase !== 'feedback' || active.guide.step === 'feedback');
   }
   function help() {
+    if (inH1() && active.guide.status !== 'completed' && canResumeGuide()) {
+      if (active.guide.status !== 'active') active.guide = training.resume(active.guide, state());
+      if (active.guide.status === 'active') { saveGuide(); render(); return; }
+    }
     const body = $('guide-body'); body.replaceChildren();
     add(body, el('p', 'You are a field investigator. Explore the scene, read source cards, choose a finding and connect evidence.'));
     if (inH1()) {
@@ -167,7 +198,10 @@
       add(body, el('p', 'Start guided play from the briefing to practise inside H1. You can use the same explore, connect and submit steps in every dossier.', 'notice'));
     }
     const list = el('ol');
-    for (const [title, instruction] of Object.values(training.steps)) add(list, el('li', t(title) + ' · ' + t(instruction)));
+    for (const id of training.order) {
+      const copy = training.steps[id][locale.language] || training.steps[id].vi;
+      add(list, el('li', copy.title + ' · ' + copy.text));
+    }
     add(body, list, el('p', 'Chọn Inspect để mở chứng cứ, chọn nhận định, nối thẻ rồi nộp. Nếu cần, hãy sửa theo phản hồi.', 'meta'));
     if (!$('guide').open) $('guide').showModal();
   }
@@ -183,39 +217,8 @@
   $('close-guide').addEventListener('click', () => $('guide').close());
   function guidedStep(step) { return inH1() && active.guide.status === 'active' && active.guide.step === step; }
   function highlight(node, step) {
-    if (guidedStep(step)) { node.classList.add('guide-target'); node.dataset.guideTarget = 'true'; }
+    if (guidedStep(step)) { node.classList.add('guide-target'); node.dataset.guideStep = step; }
     return node;
-  }
-  function nearbyCue(parent, ...steps) {
-    const step = steps.find(guidedStep);
-    if (step) add(parent, el('p', training.steps[step][1], 'nearby-cue'));
-  }
-  function guidePanel(parent) {
-    if (!inH1()) return;
-    const g = active.guide, panel = el('section', undefined, 'guide-panel');
-    panel.setAttribute('aria-label', 'H1 guided gameplay');
-    if (g.status !== 'active') {
-      const label = { paused: 'Guide paused', skipped: 'Guide skipped', completed: 'Guide completed' }[g.status];
-      add(panel, el('b', label));
-      if (g.status !== 'completed') {
-        add(panel, el('p', 'You can play freely or resume the H1 guide.', 'meta'));
-        if (canResumeGuide()) add(panel, button('Resume H1 guide', () => guideChange('active')));
-      }
-    } else {
-      const [title, instruction, vi] = training.steps[g.step];
-      const index = Object.keys(training.steps).indexOf(g.step) + 1;
-      add(panel, el('span', (locale.language === 'vi' ? 'HƯỚNG DẪN H1 · BƯỚC ' : 'GUIDED H1 · STEP ') + index + ' / 7', 'eyebrow'),
-        el('h3', title), el('p', instruction));
-      if (locale.language === 'en') add(panel, el('p', vi, 'meta'));
-      const controls = el('div', undefined, 'actions');
-      add(controls, button('Pause guide', () => guideChange('paused')),
-        button('Skip guide', () => guideChange('skipped')));
-      if (['link', 'submit'].includes(g.step)) add(controls, button('Back to finding', () => {
-        active.guide = { ...g, step: 'choose' }; saveGuide(); render();
-      }));
-      add(panel, controls);
-    }
-    add(parent, panel);
   }
   function makeApi() {
     const game = window.GAKernel(rules.createRules(content)).api;
@@ -262,7 +265,6 @@
   }
   function perform(id, origin = 'other') {
     if (!active || !isLegal(api, id)) return;
-    if (!training.allows(active.guide, id, origin, state())) return;
     try {
       const before = state();
       appendEvent({ type: 'action', action: id });
@@ -271,7 +273,7 @@
       if (id === 'next') {
         active.guide = training.finish(active.guide, before);
       } else {
-        active.guide = training.after(active.guide, id, origin, before);
+        active.guide = training.after(active.guide, id, origin, id === 'edit' ? before : api.state());
       }
       saveGuide();
       render(id);
@@ -341,7 +343,6 @@
       heading(panel, d.id + ' · ' + d.title, d.titleVi);
       if (s.index === 1 && active.guide.status === 'completed')
         add(panel, el('p', 'H1 guide completed. You can reopen help at any time.', 'notice'));
-      guidePanel(panel);
       add(panel, raw('p', d.scenario, 'mission-text'), scene(d, s));
       const strip = el('div', undefined, 'mission-tools');
       const hint = button(hintCase === d.id ? (hintLevel === 3 ? 'Hide hint' : 'Next hint') : 'Need a hint?', () => {
@@ -362,7 +363,6 @@
       const layout = el('div', undefined, 'layout'), evidence = el('section', undefined, 'box'), finding = el('section', undefined, 'box');
       add(evidence, el('span', '01 · EXPLORE', 'eyebrow'), el('h3', 'Evidence drawer'),
         el('p', 'Open a card to read its source. Link it using a button or drag it to a slot.', 'meta'));
-      nearbyCue(evidence, 'card', 'read', 'link');
       const cards = el('div', undefined, 'cards');
       for (const id of d.cards) {
         const b = highlight(highlight(actionButton('', 'inspect-' + id, 'evidence-card', 'card'), 'card'), 'link');
@@ -390,7 +390,6 @@
       }
       add(finding, el('span', '02 · CONNECT', 'eyebrow'), el('h3', 'Evidence board'),
         el('p', '1 · Choose the classification or main idea.', 'meta'));
-      nearbyCue(finding, 'choose', 'link', 'submit');
       const choices = el('div', undefined, 'choices');
       for (const [id, label] of d.options) {
         const b = highlight(actionButton('', 'classify-' + id, 'finding-choice'), 'choose');
@@ -422,7 +421,6 @@
     } else if (s.phase === 'feedback') {
       const d = content.cases[s.index], f = s.feedback;
       heading(panel, f.correct ? 'Finding supported' : 'Review your finding', d.id + ' · ' + t('Submission feedback'));
-      guidePanel(panel);
       const box = el('div', undefined, 'feedback' + (f.correct ? ' good' : ''));
       if (f.correct) add(box, el('span', 'FILE SUPPORTED', 'stamp'));
       add(box, el('b', t(f.classification ? 'Classification · Correct' : 'Classification · Needs revision')));
@@ -477,13 +475,10 @@
     }
     if (active && s.phase !== 'completed') add(panel, add(el('div', undefined, 'actions'),
       button('End attempt / restart', restart)));
-    for (const b of panel.querySelectorAll('[data-action]')) {
-      if (!training.allows(active?.guide, b.dataset.action, b.dataset.origin, s)) b.disabled = true;
-    }
     if (focusAction === 'start' && guidedStep('scene')) {
       const h = panel.querySelector('h2'); h.focus(); h.scrollIntoView({ block: 'start' });
     } else if (focusAction && guidedStep(active?.guide?.step)) {
-      const target = panel.querySelector('[data-guide-target]:not(:disabled)');
+      const target = panel.querySelector('[data-guide-step]:not(:disabled)');
       if (target) { target.focus({ preventScroll: true }); target.scrollIntoView({ block: 'nearest' }); }
     } else if (focusAction) {
       const target = [...panel.querySelectorAll('[data-action]')].find(b => b.dataset.action === focusAction && !b.disabled);
@@ -491,6 +486,9 @@
       announce(s.phase === 'feedback' ? (s.feedback.correct ? 'Finding supported' : 'Revision needed') : s.phase);
     }
     renderHistory();
+    const target = guidedStep(active?.guide?.step)
+      ? panel.querySelector(training.steps[active.guide.step].target + ':not(:disabled)') : null;
+    coach.update(target ? active.guide.step : null, target);
   }
   function renderHistory() {
     const list = $('history-list'); list.replaceChildren();

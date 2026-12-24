@@ -13,6 +13,9 @@ See the [current architecture](docs/architecture/HOME_LEARNING_ARCHITECTURE.md).
   progress, resume, replay, source index and optional local teacher review.
 - Vietnamese interface and guidance coexist with English Unit 6 content.
   The interface can switch to English. Content and scoring are unchanged.
+- G1 H1 guidance uses reusable, anchored coachmarks on real scene, evidence,
+  choice, link, submit and feedback controls. Hint depth, pause, skip, reopen,
+  keyboard and touch paths are covered by automated browser checks.
 - New attempts use the home mode. Historical Classroom records remain
   read-only. Client results remain claimed and do not establish mastery.
 - Direct textbook validation and real learner usability testing remain pending.
@@ -28,3 +31,5 @@ unimplemented. Phase 0 remains open. D-007 is Open, D-008 Proposed and D-009 Def
 
 See the [direction refinement report](docs/reports/PRODUCT_DIRECTION_REFINEMENT_REPORT.md)
 for audit, test results and limitations.
+See the [contextual guidance implementation report](docs/reports/CONTEXTUAL_GUIDANCE_IMPLEMENTATION_REPORT.md)
+for this increment and its screenshots.

@@ -57,6 +57,7 @@ __pycache__/
 !/docs/reports/
 /docs/reports/*
 !/docs/reports/PRODUCT_DIRECTION_REFINEMENT_REPORT.md
+!/docs/reports/CONTEXTUAL_GUIDANCE_IMPLEMENTATION_REPORT.md
 !/docs/reports/LEARNING_CAMPAIGN_ARCHITECTURE_REVIEW.md
 !/docs/reports/UNIT_06_G1_IMPLEMENTATION_REPORT.md
 
