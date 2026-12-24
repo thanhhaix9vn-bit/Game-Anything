@@ -47,6 +47,7 @@ Selected Node tests returned 10 passed and 5 failed on the Windows environment. 
 - The Unit 6 knowledge map and completed [schema spike](docs/reports/SPIKE_U6_KNOWLEDGE_SCHEMA.md) are documented. The spike proposes an independent mapping adapter and two template candidates without selecting one.
 - The independent [mapping spike](docs/reports/UNIT_06_MAPPING_SPIKE_IMPLEMENTATION.md) now uses synthetic fixtures and Node tests. It does not generate games or verify textbook content.
 - The [Windows investigation](docs/reports/WINDOWS_RULE_SOURCES_INVESTIGATION.md) identifies a path-casing mismatch in the tested sandbox and symlink permission failures.
+- The [Unit 6 game package design](docs/reports/UNIT_06_GAME_PACKAGE_DESIGN.md) proposes three complementary games, a knowledge coverage matrix and an incremental integration plan. Owner review is pending.
 - D-007 and D-008 remain open or proposed as recorded in `DECISIONS.md`.
 - No MVP implementation has started.
 - The local Codex worktree must be checked before further implementation work.
@@ -70,6 +71,12 @@ Selected Node tests returned 10 passed and 5 failed on the Windows environment. 
 - Added `education/spikes/unit-06/` with a synthetic fixture, mapping module, tests and README. Added implementation and Windows investigation reports.
 - Mapping tests: 16 passed, 0 failed. Related tests: 21 passed, 3 failed with sandbox TEMP; moving TEMP to the workspace gave 2 passed, 2 failed in rule-sources due to symlink EPERM.
 - No core, schema, runtime or template changes. Source verification and teacher authentication remain unimplemented. Linux/macOS and browser tests remain unrun.
+
+### Unit 6 game package design
+
+- Documented proposed evidence, planning, and navigation/writing games with scoring, review gates and reuse boundaries.
+- Template logic checks returned 25 passed and 1 failed due to symlink EPERM in the Windows sandbox. No game was built or published.
+- Next, review the design and source coverage with the owner and teacher before any implementation. D-007 and D-008 remain open or proposed, and Phase 0 remains open.
 
 ## Reporting rule
 
