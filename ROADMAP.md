@@ -6,6 +6,10 @@ This roadmap is a staged planning baseline, not authorization to implement every
 
 **Status:** In progress
 
+- [x] Establish product direction and project-control documents.
+- [x] Complete a first-pass educational source pilot: Grade 11 Global Success Unit 6 knowledge map with printed-page and PDF-page provenance.
+- [ ] Confirm the Codex current-HEAD repository survey report is committed and pushed.
+- [ ] Run the Unit 6 knowledge-to-schema technical spike defined in docs/tasks/SPIKE_U6_KNOWLEDGE_SCHEMA.md.
 - [ ] Inspect the current repository HEAD and working tree.
 - [ ] Revalidate the earlier survey's findings against current code.
 - [ ] Map existing harness, game schemas, knowledge/source validation, templates, GameHub, and extension points.
