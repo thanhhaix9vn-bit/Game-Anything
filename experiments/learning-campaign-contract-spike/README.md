@@ -26,7 +26,7 @@ foreach ($argsSet in @("1,true","2,true","1,false")) {
 - `contract.mjs` kiểm tra tham chiếu, quan hệ, revision, phê duyệt, hash và đồ thị giới hạn.
 - `runtime-adapter.mjs` nạp kernel upstream bằng VM và chạy luật thử tổng hợp. Adapter chỉ xuất receipt và checkpoint, không cho kernel ghi kho campaign.
 - `memory-campaign.mjs` giữ publication, phiên, attempt, lựa chọn và kết quả chấm trong bộ nhớ. Người gọi giả lập danh tính và quyền giáo viên. Không dùng cho người học thật.
-- `contract.test.mjs` chạy các tình huống T01–T20. Mỗi test tạo kho độc lập.
+- `contract.test.mjs` chạy 21 tình huống T01–T21. Mỗi test tạo kho độc lập.
 
 ## Giới hạn
 

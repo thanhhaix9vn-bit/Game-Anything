@@ -108,6 +108,12 @@ Selected Node tests returned 10 passed and 5 failed on the Windows environment. 
 - Browser integration, durable storage, authentication and source verification remain unverified. The report proposes run/event and review refinements without changing the official schema.
 - Next, review the proposed contract refinements before testing a specific game package. D-010 remains Confirmed, D-007 Open, D-008 Proposed and D-009 Deferred. Phase 0 remains open.
 
+### Learning Campaign contract refinement review
+
+- Added the [refinement review](docs/architecture/LEARNING_CAMPAIGN_CONTRACT_REFINEMENT_REVIEW.md) covering run events, review/publication lifecycle and runtime trust boundaries.
+- The review reproduced gaps in imported completion, review freshness, transitive hashes, assessment roots and client receipt/snapshot trust. Existing spike tests still pass 21/21; these tests do not establish production trust or durable recovery.
+- Next, review the proposed versioned contracts and policy choices before authorizing further experiments. No schema, runtime or decision status changed. Phase 0 remains open.
+
 ## Reporting rule
 
 Every implementation task must update this file with:
