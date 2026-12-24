@@ -14,17 +14,8 @@ async function shot(page, name) {
 const click = (p, name) => p.getByRole('button', { name, exact: true }).click();
 const heading = (p, name) => p.getByRole('heading', { name, exact: true }).waitFor();
 async function start(p) {
-  await click(p, 'Start guided play · Chơi có hướng dẫn');
+  await click(p, 'Start guided play');
   await click(p, 'Begin investigation');
-}
-async function solveH1(p) {
-  await click(p, 'Inspect Landscape');
-  await click(p, 'U6-K01');
-  await click(p, 'I read the source · Continue');
-  await click(p, 'Both natural and cultural');
-  await click(p, 'Link to General rule');
-  await click(p, 'Submit finding');
-  await click(p, 'Finish H1 guide and continue');
 }
 let browser;
 try {
@@ -39,7 +30,10 @@ try {
   await hubPage.waitForLoadState('networkidle');
   const frame = hubPage.frameLocator('iframe');
   await frame.locator('html[data-heritage-ready="true"]').waitFor();
-  assert.ok(await frame.getByRole('button', { name: 'Classroom play' }).isDisabled());
+  await heading(frame, 'Bắt đầu tự học');
+  await frame.getByText('Bạn là điều tra viên.', { exact: false }).waitFor();
+  assert.equal(await frame.getByRole('button', { name: /Classroom play|Chơi trên lớp/ }).count(), 0);
+  await frame.locator('#language').click();
   await start(frame);
   await heading(frame, 'Explore the scene');
   assert.ok(await frame.getByRole('button', { name: 'Submit finding' }).isDisabled());
@@ -54,6 +48,9 @@ try {
   await heading(frame, 'Review your finding');
   await frame.getByText('Natural alone leaves out the old temple.', { exact: false }).waitFor();
   await frame.getByText('This slot asks for the general rule', { exact: false }).waitFor();
+  if (process.env.G1_SCREENSHOTS === '1') {
+    await frame.locator('#app').screenshot({ path: dir + '/error-feedback.png' });
+  }
   await click(frame, 'Revise finding');
   await click(frame, 'Both natural and cultural');
   await click(frame, 'U6-K01');
@@ -62,6 +59,8 @@ try {
   await click(frame, 'Finish H1 guide and continue');
   await frame.getByText('H1 guide completed.', { exact: false }).waitFor();
   await click(frame, 'Need a hint?');
+  await click(frame, 'Next hint');
+  await frame.getByText('Hint 2 / 3', { exact: false }).waitFor();
   await click(frame, 'Hide hint');
   async function solve(p, cards, choice, slots) {
     for (let i = 0; i < cards.length; i++) {
@@ -88,8 +87,12 @@ try {
   const page = await desktop.newPage();
   await page.goto(launch.entry);
   await shot(page, 'first-start');
+  await page.locator('#language').click();
   await start(page);
   await shot(page, 'guide-scene');
+  await page.locator('#language').click();
+  await shot(page, 'home-guide-vi');
+  await page.locator('#language').click();
   await click(page, 'Pause guide');
   await page.getByText('Guide paused', { exact: true }).waitFor();
   await click(page, 'Resume H1 guide');
@@ -127,12 +130,13 @@ try {
   assert.equal(await page.locator('.teacher-file').count(), 4);
   for (const checkbox of await page.locator('#checks input').all()) await checkbox.check();
   await click(page, 'Confirm this content locally');
-  await click(page, 'Classroom play');
+  await click(page, 'Start guided play');
   await click(page, 'Begin investigation');
   await click(page, 'Inspect Landscape');
   await click(page, 'U6-K01');
   const other = await desktop.newPage();
   await other.goto(launch.entry);
+  await other.locator('#language').click();
   await other.getByText('Local attempt history · Lịch sử tại máy').click();
   await other.getByRole('button', { name: 'Resume' }).first().click();
   await other.getByText('Guide paused', { exact: true }).waitFor();
@@ -145,21 +149,60 @@ try {
   await other.close();
   await click(page, 'Remove local confirmation');
   await click(page, 'Link to General rule');
-  await page.getByRole('alert').getByText('Local confirmation removed.', { exact: false }).waitFor();
-  console.log('PASS pause, skip, close help, resume, reload, teacher confirmation, conflict and revocation');
+  await heading(page, 'Submit your finding');
+  await page.reload();
+  await click(page, 'Continue learning');
+  await heading(page, 'Submit your finding');
+  console.log('PASS pause, skip, help, resume, reload, optional review, conflict and home continuation');
+
+  const legacy = await desktop.newPage();
+  await legacy.goto(launch.entry);
+  await legacy.evaluate(async () => {
+    const bytes = new TextEncoder().encode(JSON.stringify({
+      content: window.HeritageContent, rulesVersion: window.HeritageRules.version,
+    }));
+    const digest = await crypto.subtle.digest('SHA-256', bytes);
+    const fingerprint = Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, '0')).join('');
+    const prefix = 'heritage-dossier:v1:attempt:legacy-classroom';
+    localStorage.setItem(prefix + ':meta', JSON.stringify({
+      id: 'legacy-classroom', mode: 'classroom', revision: window.HeritageContent.revision,
+      fingerprint, startedAt: new Date(0).toISOString(),
+    }));
+    localStorage.setItem(prefix + ':event:00000001:legacy-event', JSON.stringify({
+      eventId: 'legacy-event', attemptId: 'legacy-classroom', seq: 1,
+      at: new Date(0).toISOString(), type: 'action', action: 'start',
+    }));
+  });
+  await legacy.reload();
+  await legacy.getByText('Lịch sử lượt chơi tại máy').click();
+  const legacyRow = legacy.getByText('Lượt cũ · chỉ đọc · Đang chơi', { exact: false });
+  await legacyRow.waitFor();
+  assert.equal(await legacyRow.locator('xpath=..').getByRole('button').count(), 0);
+  const legacyRows = await legacy.evaluate(() => ({
+    meta: localStorage.getItem('heritage-dossier:v1:attempt:legacy-classroom:meta'),
+    event: localStorage.getItem('heritage-dossier:v1:attempt:legacy-classroom:event:00000001:legacy-event'),
+  }));
+  assert.ok(legacyRows.meta); assert.ok(legacyRows.event);
+  await click(legacy, 'Bắt đầu có hướng dẫn');
+  assert.ok(await legacy.getByRole('button', { name: 'Mở cuộc điều tra' }).isVisible());
+  console.log('PASS synthetic legacy Classroom attempt remains intact and read-only');
+  await legacy.close();
 
   const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const phone = await mobile.newPage();
   await phone.goto(launch.entry);
-  await start(phone);
+  await phone.getByRole('button', { name: 'Bắt đầu có hướng dẫn' }).tap();
+  await phone.getByRole('button', { name: 'Mở cuộc điều tra' }).tap();
   await shot(phone, 'guide-mobile');
-  await phone.getByRole('button', { name: 'Inspect Landscape', exact: true }).tap();
+  await phone.getByRole('button', { name: 'Khám phá cảnh quan', exact: true }).tap();
   await phone.getByRole('button', { name: 'U6-K01', exact: true }).tap();
-  await click(phone, 'I read the source · Continue');
+  await click(phone, 'Đã đọc nguồn · Tiếp tục');
   await click(phone, 'Both natural and cultural');
-  await click(phone, 'Link to General rule');
-  await click(phone, 'Submit finding');
-  await click(phone, 'Finish H1 guide and continue');
+  await click(phone, 'Nối vào Quy tắc chung');
+  await click(phone, 'Nộp nhận định');
+  await click(phone, 'Hoàn tất hướng dẫn H1 và tiếp tục');
+  await phone.locator('#language').click();
+  await heading(phone, 'H2 · A file on folk singing');
   assert.ok(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   console.log('PASS mobile touch H1 and horizontal layout');
   await mobile.close(); await desktop.close();

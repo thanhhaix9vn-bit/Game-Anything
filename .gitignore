@@ -41,8 +41,10 @@ __pycache__/
 /docs/
 !/docs/
 /docs/*
+!/docs/PRODUCT_VISION.md
 !/docs/architecture/
 /docs/architecture/*
+!/docs/architecture/HOME_LEARNING_ARCHITECTURE.md
 !/docs/architecture/LEARNING_CAMPAIGN_DATA_CONTRACT.md
 !/docs/architecture/CLASSROOM_MODE_INTEGRATION.md
 !/docs/architecture/learning-campaign.schema.json
@@ -54,6 +56,7 @@ __pycache__/
 !/docs/architecture/LEARNING_CAMPAIGN_CONTRACT_V2_EXPERIMENT_REPORT.md
 !/docs/reports/
 /docs/reports/*
+!/docs/reports/PRODUCT_DIRECTION_REFINEMENT_REPORT.md
 !/docs/reports/LEARNING_CAMPAIGN_ARCHITECTURE_REVIEW.md
 !/docs/reports/UNIT_06_G1_IMPLEMENTATION_REPORT.md
 

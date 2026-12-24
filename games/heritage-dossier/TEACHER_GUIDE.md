@@ -1,22 +1,11 @@
-# Hướng dẫn giáo viên — Heritage Dossier
+# Hướng dẫn kiểm duyệt — Heritage Dossier
 
-1. Mở GameHub theo [RUN.md](RUN.md), chọn **Start guided play** để chơi thử
-   hướng dẫn ngay trong H1. **Teacher desk** mở khu vực kiểm duyệt.
-2. Trong **Teacher desk**, mở **Preview all dossiers and answer logic** để xem
-   tình huống, đáp án, thẻ được chấp nhận và lý do. Mở **Source index** để xem
-   diễn giải, ID, trang in và trang PDF của bản đồ kiến thức.
-3. Đối chiếu từng thẻ với SGK được phép sử dụng. Kiểm tra phương án thay thế,
-   phản hồi, ngôn ngữ và việc phân biệt tình huống hư cấu với nguồn. Kiểm tra
-   quyền sử dụng trước khi xác nhận các ô trong Teacher desk.
-4. Chỉ sau khi hoàn tất, chọn **Confirm this content locally** để mở Classroom
-   play trên trình duyệt này. Có thể chọn **Remove local confirmation** để gỡ
-   xác nhận. Thay đổi nội dung làm mất hiệu lực xác nhận trước.
-5. Sau khi chơi, dùng **Show copyable report** hoặc **Local attempt history** để
-   xem kết quả. Không dùng điểm này làm chứng nhận năng lực.
+1. Mở game theo [RUN.md](RUN.md). Học sinh có thể tự bắt đầu.
+2. Mở **Góc kiểm duyệt**, xem logic bốn hồ sơ và **Tra cứu nguồn**.
+3. Đối chiếu diễn giải, trang in/PDF, đáp án thay thế và quyền sử dụng với
+   học liệu được phép. Kiểm tra tiếng Anh và phản hồi tiếng Việt.
+4. Nếu cần, ghi xác nhận cục bộ sau khi hoàn tất checklist. Xác nhận chỉ là
+   tự khai trong trình duyệt. Có thể gỡ xác nhận mà không chặn người học.
 
-Classroom play cũng hướng dẫn H1. Học sinh có thể tạm dừng, bỏ qua hoặc mở
-lại trợ giúp. Đóng cửa sổ trợ giúp không ghi nhận hoàn thành hướng dẫn.
-
-Hệ thống chưa xác thực danh tính giáo viên, chưa xuất bản có kiểm soát và chưa
-đồng bộ giữa thiết bị. Bản đồ đã được rà soát trong dự án, còn việc đối chiếu
-trực tiếp với SGK vẫn chờ giáo viên thực hiện.
+Việc đối chiếu trực tiếp với SGK còn chờ giáo viên. Hệ thống chưa xác thực
+danh tính, chưa xuất bản có kiểm soát và chưa xác minh thành tích.

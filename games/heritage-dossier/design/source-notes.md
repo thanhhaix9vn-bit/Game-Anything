@@ -7,8 +7,8 @@ It records printed pages 66–70 and PDF pages 67–71 for the relevant concepts
 The Reading ideas R01–R08 are on printed page 69, PDF page 70, paragraphs A–C.
 See the in-game source index for each ID and its location.
 
-The map was reviewed in the project. Direct textbook comparison and classroom use require
-teacher confirmation. Scenario framing, scoring, hints and accepted links are game design
+The map was reviewed in the project. Direct textbook comparison remains pending
+teacher review. Home play does not require confirmation. Scenario framing, scoring, hints and accepted links are game design
 interpretations. No textbook pages, images, audio or verbatim passages are bundled.
 K02 and K04 are reference context and are not scored. Vocabulary IDs V01–V13 remain
 reference links to the project map and are not separately assessed by this game.

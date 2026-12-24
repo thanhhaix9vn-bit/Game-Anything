@@ -1,3 +1,5 @@
+> **Tài liệu lịch sử trước D-012.** Các mô tả Classroom và hai chế độ dưới đây thuộc thiết kế hoặc thử nghiệm cũ. Định hướng hiện hành là [Home Learning](HOME_LEARNING_ARCHITECTURE.md). Giữ nội dung để truy vết.
+
 # Đề xuất Learning Campaign Contract v2
 
 **Trạng thái:** thử nghiệm độc lập, chưa được duyệt để tích hợp. D-011 xác nhận các nguyên tắc P1–P3. D-007, D-008 và D-009 vẫn giữ trạng thái trong [DECISIONS](../../DECISIONS.md). Không chọn cơ sở dữ liệu, hệ thống danh tính, nhà cung cấp AI hay mô hình online/offline.

@@ -4,7 +4,7 @@ This file defines project-specific instructions for Codex and other AI coding ag
 
 ## 1. Product direction
 
-This fork is being developed toward **AI Learning Game Studio**: a teacher-facing system that turns educational source materials into traceable, reviewable, playable learning games.
+This fork is being developed toward **AI Learning Game Studio**: a home-learning product with teacher tools that turns educational source materials into traceable, reviewable, playable learning games.
 
 The intended workflow is:
 
@@ -13,9 +13,14 @@ The intended workflow is:
 3. AI proposes structured knowledge with traceable source references.
 4. AI recommends a game genre and creates a playable game using existing Game-Anything capabilities where suitable.
 5. The teacher reviews, edits, tests, approves or rejects the result.
-6. Approved games can be published for students to play in a browser.
+6. Approved games can be published for students to play independently in a browser.
 
 The educational product is an extension around Game-Anything, not a rewrite of the upstream project.
+
+Home Learning is the sole product learning mode under D-012. Teacher review
+governs content. Keep subjects independent of language and separate interface,
+learning content and feedback languages. Preserve immutable history, explicit
+trust levels and source traceability.
 
 ## 2. Non-negotiable principles
 

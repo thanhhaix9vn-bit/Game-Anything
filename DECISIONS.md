@@ -67,6 +67,8 @@ This file records decisions confirmed by the project owner. Proposals and unreso
 
 **Scope:** Keep Unit 6 G1–G3 independently developable. Add campaign orchestration incrementally outside the upstream core. Approval does not select a concrete runtime integration, storage backend, AI provider or publication policy, and does not authorize implementation or release. D-007 and D-008 remain unconfirmed and D-009 remains deferred.
 
+**History:** Its optional Classroom direction is superseded by D-012. Learning Campaign remains the content and activity organization concept.
+
 ## D-011 — Learning Campaign contract principles
 
 **Status:** Confirmed
@@ -75,6 +77,23 @@ This file records decisions confirmed by the project owner. Proposals and unreso
 
 **P2 — Explicit Trust and Verification.** Distinguish claimed, verified and teacher-assessed results. Client data cannot promote itself to verified. A game score alone does not establish mastery.
 
-**P3 — Independent Learning Modes.** Classroom works without StoryArc, Adventure or Quest. Adventure may reuse Classroom activity revisions while keeping progress and results separate.
+**P3 — Independent Learning Modes (historical).** Classroom works without StoryArc, Adventure or Quest. Adventure may reuse Classroom activity revisions while keeping progress and results separate. D-012 retires Classroom as a product learning mode. P1 and P2 remain in force.
 
-**Scope:** These principles do not select a database, authentication, student accounts, AI provider, online/offline policy or revocation policy. D-007 through D-010 retain their existing decisions and statuses.
+**Scope:** These principles do not select a database, authentication, student accounts, AI provider, online/offline policy or revocation policy. D-012 supersedes P3 and the Classroom direction recorded in D-010. P1 and P2 remain active.
+
+## D-012 — Home Learning, subject independence and language separation
+
+**Status:** Confirmed by the project owner.
+
+**Decision:** Home Learning is the sole product learning mode. Retire Classroom
+Mode and teacher-gated play. Teachers retain content review, editing and
+publication responsibilities. Learners start, pause, resume and replay in a browser.
+
+**Scope:** Supersedes the Classroom direction in D-010 and D-011 P3. Both
+decisions remain above as history. D-011 P1 and P2 remain in force, as do
+source traceability and teacher review in D-003 and D-004. D-007 remains Open,
+D-008 Proposed and D-009 Deferred.
+
+**Reason:** Independent home learning across subjects requires interface,
+content and feedback languages to vary independently. English 11 remains the
+G1 pilot. No backend, identity provider or public deployment is selected.

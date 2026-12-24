@@ -1,3 +1,5 @@
+> **Tài liệu lịch sử trước D-012.** Các mô tả Classroom và hai chế độ dưới đây thuộc thiết kế hoặc thử nghiệm cũ. Định hướng hiện hành là [Home Learning](../architecture/HOME_LEARNING_ARCHITECTURE.md). Giữ nội dung để truy vết.
+
 # Unit 6 G1 — Heritage Dossier: nâng cấp trải nghiệm điều tra
 
 ## Kết quả

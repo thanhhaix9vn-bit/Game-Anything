@@ -2,12 +2,29 @@
   'use strict';
   const content = window.HeritageContent, rules = window.HeritageRules;
   const $ = id => document.getElementById(id);
+  let savedLanguage;
+  try { savedLanguage = sessionStorage.getItem('heritage-ui-language'); } catch { /* optional */ }
+  const locale = window.HeritageLocale.create(savedLanguage || 'vi');
+  const t = value => locale.text(value);
+  const staticUi = [...document.querySelectorAll('[data-ui]')].map(node => [node, node.textContent]);
+  function applyLanguage() {
+    document.documentElement.lang = locale.language;
+    for (const [node, original] of staticUi) node.textContent = t(original);
+    $('language').textContent = locale.language === 'vi' ? 'EN' : 'VI';
+    $('language').setAttribute('aria-label', locale.language === 'vi' ? 'Switch interface to English' : 'Chuyển giao diện sang tiếng Việt');
+  }
   const el = (tag, text, cls) => {
     const node = document.createElement(tag);
-    if (text !== undefined) node.textContent = text;
+    if (text !== undefined) node.textContent = t(text);
     if (cls) node.className = cls;
     return node;
   };
+  const raw = (tag, text, cls) => { const node = el(tag, undefined, cls); node.textContent = text; node.lang = 'en'; return node; };
+  const feedbackText = (text, cls) => {
+    const node = el('p', undefined, cls);
+    node.textContent = locale.feedback(text); node.lang = locale.feedbackLanguage; return node;
+  };
+  const linkLabel = slot => locale.language === 'vi' ? 'Nối vào ' + t(slot) : 'Link to ' + slot;
   const add = (parent, ...children) => { parent.append(...children); return parent; };
   const button = (label, action, cls) => {
     const b = el('button', label, cls); b.type = 'button'; b.addEventListener('click', action); return b;
@@ -17,7 +34,7 @@
     ' · print ' + page(c.printedPage) + ' / PDF ' + page(c.pdfPage);
   const prefix = 'heritage-dossier:v1:';
   const memory = new Map();
-  let fingerprint = null, approved = false, active = null, api, persistent = true, hintCase = null;
+  let fingerprint = null, approved = false, active = null, api, persistent = true, hintCase = null, hintLevel = 0;
   const training = window.HeritageGuide;
   const checks = [
     'Đã đối chiếu diễn giải và vị trí trang với nguồn được phép sử dụng.',
@@ -36,9 +53,9 @@
     }
   }
   function note() {
-    $('storage-note').textContent = persistent
+    $('storage-note').textContent = t(persistent
       ? 'Anonymous history is stored in this browser. Results are client-reported.'
-      : 'Storage unavailable. New actions are kept in memory for this page only. Copy the report before closing.';
+      : 'Storage unavailable. New actions are kept in memory for this page only. Copy the report before closing.');
   }
   function read(key) {
     const raw = memory.get(key) ?? get(key);
@@ -92,7 +109,7 @@
       const status = completed || i < current ? 'Filed' : i === current ? 'Current file' : 'Locked';
       const card = el('div', undefined, 'file-tile');
       add(card, art('clue-' + sceneInfo[d.id].icon), add(el('div', undefined, 'file-copy'),
-        el('span', d.id + ' · ' + status, 'file-status'), el('b', d.title)));
+        el('span', d.id + ' · ' + t(status), 'file-status'), el('b', d.title)));
       add(board, card);
     });
     return board;
@@ -140,18 +157,29 @@
     const body = $('guide-body'); body.replaceChildren();
     add(body, el('p', 'You are a field investigator. Explore the scene, read source cards, choose a finding and connect evidence.'));
     if (inH1()) {
-      add(body, el('p', 'H1 guide · ' + active.guide.status, 'notice'));
+      const status = t(active.guide.status === 'active' ? 'In progress' :
+        active.guide.status === 'paused' ? 'Guide paused' :
+          active.guide.status === 'skipped' ? 'Guide skipped' : 'Guide completed');
+      add(body, el('p', (locale.language === 'vi' ? 'Hướng dẫn H1 · ' : 'H1 guide · ') + status, 'notice'));
       if (canResumeGuide()) add(body, button('Resume H1 guide', () => guideChange('active'), 'primary'));
       else add(body, el('p', 'Continue or revise the current finding. Start a new guided play to practise all steps.', 'meta'));
     } else {
       add(body, el('p', 'Start guided play from the briefing to practise inside H1. You can use the same explore, connect and submit steps in every dossier.', 'notice'));
     }
     const list = el('ol');
-    for (const [title, instruction] of Object.values(training.steps)) add(list, el('li', title + ' · ' + instruction));
+    for (const [title, instruction] of Object.values(training.steps)) add(list, el('li', t(title) + ' · ' + t(instruction)));
     add(body, list, el('p', 'Chọn Inspect để mở chứng cứ, chọn nhận định, nối thẻ rồi nộp. Nếu cần, hãy sửa theo phản hồi.', 'meta'));
     if (!$('guide').open) $('guide').showModal();
   }
   $('help').addEventListener('click', help);
+  $('language').addEventListener('click', () => {
+    locale.setLanguage(locale.language === 'vi' ? 'en' : 'vi');
+    try { sessionStorage.setItem('heritage-ui-language', locale.language); } catch { /* optional */ }
+    applyLanguage();
+    if ($('guide').open) $('guide').close();
+    if (api) render();
+  });
+  applyLanguage();
   $('close-guide').addEventListener('click', () => $('guide').close());
   function guidedStep(step) { return inH1() && active.guide.status === 'active' && active.guide.step === step; }
   function highlight(node, step) {
@@ -176,10 +204,9 @@
     } else {
       const [title, instruction, vi] = training.steps[g.step];
       const index = Object.keys(training.steps).indexOf(g.step) + 1;
-      add(panel, el('span', 'GUIDED H1 · STEP ' + index + ' / 7', 'eyebrow'),
+      add(panel, el('span', (locale.language === 'vi' ? 'HƯỚNG DẪN H1 · BƯỚC ' : 'GUIDED H1 · STEP ') + index + ' / 7', 'eyebrow'),
         el('h3', title), el('p', instruction));
-      const viHelp = add(el('details', undefined, 'guide-translation'), el('summary', 'Tiếng Việt'), el('p', vi));
-      add(panel, viHelp);
+      if (locale.language === 'en') add(panel, el('p', vi, 'meta'));
       const controls = el('div', undefined, 'actions');
       add(controls, button('Pause guide', () => guideChange('paused')),
         button('Skip guide', () => guideChange('skipped')));
@@ -216,7 +243,6 @@
   }
   function restore(meta) {
     if (meta.fingerprint !== fingerprint || meta.revision !== content.revision) throw Error('Content revision differs');
-    if (meta.mode === 'classroom' && !approved) throw Error('Local teacher confirmation required');
     const game = makeApi(), events = recordsFor(meta.id);
     for (let i = 0; i < events.length; i++) {
       const e = events[i];
@@ -225,10 +251,9 @@
     }
     return { game, next: events.length + 1 };
   }
-  function start(mode) {
-    if (mode === 'classroom' && !approved) return;
+  function start() {
     const id = uuid();
-    const meta = { id, mode, revision: content.revision, fingerprint, startedAt: new Date().toISOString() };
+    const meta = { id, mode: 'home', revision: content.revision, fingerprint, startedAt: new Date().toISOString() };
     try { writeOnce(metaKey(id), meta); }
     catch (e) { announce(e.message); return; }
     api = makeApi(); window.__GA__ = api;
@@ -238,9 +263,6 @@
   function perform(id, origin = 'other') {
     if (!active || !isLegal(api, id)) return;
     if (!training.allows(active.guide, id, origin, state())) return;
-    if (active.meta.mode === 'classroom' && !approved) {
-      fail('Local confirmation removed. Start a teacher preview.'); return;
-    }
     try {
       const before = state();
       appendEvent({ type: 'action', action: id });
@@ -264,6 +286,7 @@
     active = null; api = makeApi(); window.__GA__ = api; render();
   }
   function resume(meta) {
+    if (meta.mode === 'classroom') { fail('Legacy attempt is read-only.'); return; }
     try {
       const restored = restore(meta);
       api = restored.game; window.__GA__ = api;
@@ -271,8 +294,8 @@
       render();
     } catch (e) { fail(e.message); }
   }
-  function announce(text) { $('announce').textContent = text; }
-  function fail(text) { $('error').textContent = text; $('error').hidden = false; }
+  function announce(text) { $('announce').textContent = t(text); }
+  function fail(text) { $('error').textContent = t(text); $('error').hidden = false; }
   function actionButton(label, id, cls, origin = 'other') {
     const b = button(label, () => perform(id, origin), cls);
     b.dataset.action = id; b.dataset.origin = origin; return b;
@@ -287,26 +310,27 @@
     const s = state(), app = $('app'), panel = el('section', undefined, 'panel');
     document.body.dataset.phase = active ? s.phase : 'home';
     app.replaceChildren(panel);
-    $('mode').textContent = active ? (active.meta.mode === 'classroom' ? 'Classroom · local' : 'Guided preview') : 'Player briefing';
+    $('mode').textContent = t(active ? 'Home learning' : 'Player briefing');
     $('progress').value = Math.min(s.index, 4) + Number(s.phase === 'feedback' && s.feedback?.correct);
     $('progress').value = Math.min(4, $('progress').value);
-    $('progress-label').textContent = s.phase === 'briefing' ? 'Briefing' :
-      s.phase === 'completed' ? '4 / 4 complete' : 'Dossier ' + (s.index + 1) + ' / 4';
+    $('progress-label').textContent = s.phase === 'briefing' ? t('Briefing') :
+      s.phase === 'completed' ? (locale.language === 'vi' ? 'Hoàn thành 4 / 4' : '4 / 4 complete') :
+        (locale.language === 'vi' ? 'Hồ sơ ' : 'Dossier ') + (s.index + 1) + ' / 4';
     const report = rules.report(s, content);
-    $('score').textContent = 'First-pass score ' + report.score + ' / 100';
+    $('score').textContent = (locale.language === 'vi' ? 'Điểm lần đầu ' : 'First-pass score ') + report.score + ' / 100';
     if (!active) {
       heading(panel, 'Choose how to start', 'You are a field investigator. Explore the scene and link evidence to support a finding.');
-      add(panel, el('p', 'Bạn là điều tra viên. Bắt đầu có hướng dẫn ngay trong H1.', 'muted'));
       const actions = el('div', undefined, 'actions start-actions');
-      add(actions, button('Start guided play · Chơi có hướng dẫn', () => start('preview'), 'primary'));
-      const play = button('Classroom play', () => start('classroom')); play.disabled = !approved;
+      add(actions, button('Start guided play', start, 'primary'));
+      const latest = getRecords().find(meta => {
+        if (!['home', 'preview'].includes(meta.mode) || recordsFor(meta.id).some(e => e.type === 'abandoned')) return false;
+        try { return restore(meta).game.status() === 'playing'; } catch { return false; }
+      });
+      if (latest) add(actions, button('Continue learning', () => resume(latest)));
       const desk = button('Teacher desk', () => {
         $('teacher').open = true; $('teacher').scrollIntoView(); $('teacher').querySelector('summary').focus();
       });
-      add(actions, play, desk); add(panel, actions);
-      if (!approved) {
-        add(panel, el('p', 'Classroom play requires local teacher confirmation. Use Teacher desk to review the content.', 'notice'));
-      }
+      add(actions, desk); add(panel, actions, el('p', 'Review is optional for local play. Teacher desk is for content review.', 'notice'));
       add(panel, dossierBoard(0));
     } else if (s.phase === 'briefing') {
       heading(panel, 'Open the first dossier', 'You are the investigator. H1 will guide you through the real task. No time limit.');
@@ -318,15 +342,23 @@
       if (s.index === 1 && active.guide.status === 'completed')
         add(panel, el('p', 'H1 guide completed. You can reopen help at any time.', 'notice'));
       guidePanel(panel);
-      add(panel, el('p', d.scenario, 'mission-text'), scene(d, s));
+      add(panel, raw('p', d.scenario, 'mission-text'), scene(d, s));
       const strip = el('div', undefined, 'mission-tools');
-      const hint = button(hintCase === d.id ? 'Hide hint' : 'Need a hint?', () => {
-        hintCase = hintCase === d.id ? null : d.id; render();
+      const hint = button(hintCase === d.id ? (hintLevel === 3 ? 'Hide hint' : 'Next hint') : 'Need a hint?', () => {
+        hintLevel = hintCase === d.id ? (hintLevel + 1) % 4 : 1;
+        hintCase = hintLevel ? d.id : null; render();
       });
       hint.setAttribute('aria-expanded', String(hintCase === d.id));
-      add(strip, hint, el('span', s.seen.length + ' / ' + d.cards.length + ' source cards inspected', 'meta'));
+      add(strip, hint, el('span', s.seen.length + ' / ' + d.cards.length +
+        (locale.language === 'vi' ? ' thẻ đã mở' : ' source cards inspected'), 'meta'));
       add(panel, strip);
-      if (hintCase === d.id) add(panel, el('p', d.hints.join(' '), 'notice'));
+      if (hintCase === d.id) {
+        const lastHint = locale.language === 'vi' ? 'Đọc vị trí nguồn và đối chiếu nội dung thẻ với từng ô.' :
+          'Check the source location and compare each card with the slot.';
+        const hints = [t(d.hints[0]), t(d.hints[1]), lastHint];
+        add(panel, el('p', (locale.language === 'vi' ? 'Gợi ý ' : 'Hint ') + hintLevel + ' / 3 · ' + hints[hintLevel - 1], 'notice'));
+        if (hintLevel < 3) add(panel, button('Hide hint', () => { hintCase = null; hintLevel = 0; render(); }));
+      }
       const layout = el('div', undefined, 'layout'), evidence = el('section', undefined, 'box'), finding = el('section', undefined, 'box');
       add(evidence, el('span', '01 · EXPLORE', 'eyebrow'), el('h3', 'Evidence drawer'),
         el('p', 'Open a card to read its source. Link it using a button or drag it to a slot.', 'meta'));
@@ -345,13 +377,13 @@
       add(evidence, cards);
       if (s.openCard) {
         const c = content.cards[s.openCard], detail = el('div', undefined, 'card-detail');
-        add(detail, el('span', 'SOURCE PARAPHRASE', 'eyebrow'), el('b', c.id), el('p', c.text), el('p', locationText(c), 'meta'));
+        add(detail, el('span', 'SOURCE PARAPHRASE', 'eyebrow'), el('b', c.id), raw('p', c.text), el('p', locationText(c), 'meta'));
         if (guidedStep('read')) add(detail, highlight(button('I read the source · Continue', () => {
           active.guide = { ...active.guide, step: 'choose' }; saveGuide(); render('guide-read');
         }, 'primary'), 'read'));
         d.slots.forEach((slot, i) => {
           const id = 'link-' + i + '-' + c.id;
-          const b = highlight(actionButton('Link to ' + slot, id), 'link'); b.disabled = !isLegal(api, id);
+          const b = highlight(actionButton(linkLabel(slot), id), 'link'); b.disabled = !isLegal(api, id);
           add(detail, b);
         });
         add(evidence, detail);
@@ -367,7 +399,7 @@
           for (const icon of optionArt[id].split(' ')) add(pictures, art('clue-' + icon));
           add(b, pictures);
         }
-        add(b, el('span', label)); b.setAttribute('aria-pressed', String(s.choice === id)); add(choices, b);
+        add(b, raw('span', label)); b.setAttribute('aria-pressed', String(s.choice === id)); add(choices, b);
       }
       add(finding, choices, el('p', '2 · Link inspected evidence to each slot.', 'meta'));
       d.slots.forEach((slot, i) => {
@@ -383,17 +415,17 @@
       });
       const submit = highlight(actionButton('Submit finding', 'submit', 'primary'), 'submit'); submit.disabled = !isLegal(api, 'submit');
       add(finding, add(el('div', undefined, 'actions'), submit));
-      add(finding, el('p', (s.choice ? '✓ Finding selected' : 'Finding needed') + ' · ' +
-        s.links.filter(Boolean).length + ' / ' + d.slots.length + ' links · ' +
-        (isLegal(api, 'submit') ? 'Ready to submit' : 'Select a finding and fill every slot to submit'), 'meta'));
+      add(finding, el('p', (s.choice ? '✓ ' + t('Finding selected') : t('Finding needed')) + ' · ' +
+        s.links.filter(Boolean).length + ' / ' + d.slots.length + (locale.language === 'vi' ? ' đã nối · ' : ' links · ') +
+        t(isLegal(api, 'submit') ? 'Ready to submit' : 'Select a finding and fill every slot to submit'), 'meta'));
       add(layout, evidence, finding); add(panel, layout);
     } else if (s.phase === 'feedback') {
       const d = content.cases[s.index], f = s.feedback;
-      heading(panel, f.correct ? 'Finding supported' : 'Review your finding', d.id + ' · Submission feedback');
+      heading(panel, f.correct ? 'Finding supported' : 'Review your finding', d.id + ' · ' + t('Submission feedback'));
       guidePanel(panel);
       const box = el('div', undefined, 'feedback' + (f.correct ? ' good' : ''));
       if (f.correct) add(box, el('span', 'FILE SUPPORTED', 'stamp'));
-      add(box, el('b', 'Classification · ' + (f.classification ? 'Correct' : 'Needs revision')));
+      add(box, el('b', t(f.classification ? 'Classification · Correct' : 'Classification · Needs revision')));
       if (!f.classification) {
         let explanation = d.hints[0];
         if (d.id === 'H1') {
@@ -402,38 +434,41 @@
             cultural: 'Cultural alone leaves out the natural landscape.',
             insufficient: 'The scene describes both a landscape and a temple, so there is evidence to classify.',
           };
-          explanation = reasons[s.choice] + ' ' + explanation;
+          add(box, feedbackText(reasons[s.choice], 'error'));
         }
-        add(box, el('p', explanation, 'error'));
+        add(box, feedbackText(explanation, 'error'));
       }
       f.slots.forEach((ok, i) => {
-        add(box, el('p', d.slots[i] + ' · ' + (ok ? 'Linked correctly' : 'Needs revision'), ok ? '' : 'error'));
+        add(box, el('p', t(d.slots[i]) + ' · ' + t(ok ? 'Linked correctly' : 'Needs revision'), ok ? '' : 'error'));
         if (!ok) {
           const card = content.cards[s.links[i]];
-          add(box, el('p', card.id + ' says: ' + card.text),
-            el('p', (d.id === 'H1' ? 'This slot asks for the general rule, so a place or example alone does not establish it. ' : '') + d.hints[1]),
+          add(box, raw('p', card.id + ' · ' + card.text),
+            el('p', (d.id === 'H1' ? t('This slot asks for the general rule, so a place or example alone does not establish it.') + ' ' : '') + t(d.hints[1])),
             el('p', locationText(card), 'meta'));
         }
-        if (ok) add(box, el('p', s.links[i] + ' · ' + content.cards[s.links[i]].text, 'meta'));
+        if (ok) add(box, raw('p', s.links[i] + ' · ' + content.cards[s.links[i]].text, 'meta'));
       });
       if (f.correct) {
-        add(box, el('p', d.rationale));
+        add(box, feedbackText(d.rationale));
         for (const id of s.links) add(box, el('p', id + ' · ' + locationText(content.cards[id]), 'meta'));
       }
-      add(panel, box, el('p', 'First-pass points for this dossier: ' + s.submissions.find(x => x.caseId === d.id).firstScore + ' / 25'));
+      add(panel, box, el('p', (locale.language === 'vi' ? 'Điểm lần đầu của hồ sơ: ' : 'First-pass points for this dossier: ') +
+        s.submissions.find(x => x.caseId === d.id).firstScore + ' / 25'));
       const next = f.correct ? actionButton(guidedStep('feedback') ? 'Finish H1 guide and continue' : 'Continue', 'next', 'primary') :
         actionButton('Revise finding', 'edit', 'primary');
       add(panel, highlight(next, 'feedback'));
     } else if (s.phase === 'completed') {
       heading(panel, 'Investigation report', 'All four dossiers have a supported finding.');
       add(panel, el('span', 'INVESTIGATION COMPLETE', 'stamp'), dossierBoard(4, true));
-      add(panel, el('p', 'First-pass score ' + report.score + ' / 100. Completion reflects your corrected findings.'));
+      add(panel, el('p', (locale.language === 'vi' ? 'Điểm lần đầu ' : 'First-pass score ') + report.score +
+        (locale.language === 'vi' ? ' / 100. Tiến độ hoàn thành dựa trên các nhận định đã sửa.' : ' / 100. Completion reflects your corrected findings.')));
       for (const c of report.cases) {
         const d = content.cases.find(x => x.id === c.caseId);
         add(panel, add(el('div', undefined, 'result-row'), el('span', c.caseId + ' · ' + d.title + ' · ' +
           c.submissions + ' submission(s) · ' + c.linkedIds.join(', ')), el('b', c.firstScore + ' / 25')));
       }
-      add(panel, el('p', 'Practised: ' + content.outcomes.join('; ') + '. This client report does not establish mastery.', 'notice'));
+      add(panel, el('p', (locale.language === 'vi' ? 'Đã luyện tập: ' : 'Practised: ') + content.outcomes.join('; ') +
+        (locale.language === 'vi' ? '. Báo cáo này chưa xác nhận mức thành thạo.' : '. This client report does not establish mastery.'), 'notice'));
       const output = el('textarea'); output.readOnly = true; output.hidden = true; output.setAttribute('aria-label', 'Copyable result');
       add(panel, add(el('div', undefined, 'actions'), button('Show copyable report', () => {
         output.hidden = false; output.value = JSON.stringify({ attempt: active.meta, result: report, submissions: s.submissions }, null, 2);
@@ -468,11 +503,12 @@
         try {
           const r = restore(meta);
           if (r.game.status() === 'won') status = 'Completed';
-          else canResume = !active;
+          else canResume = !active && meta.mode !== 'classroom';
         } catch { status = 'Unavailable'; }
       } else if (!abandoned) status = 'Different revision or confirmation required';
       const row = el('div', undefined, 'result-row');
-      add(row, el('span', meta.startedAt + ' · ' + meta.mode + ' · ' + status));
+      const modeLabel = meta.mode === 'classroom' ? (locale.language === 'vi' ? 'Lượt cũ · chỉ đọc' : 'Legacy · read-only') : t('Home learning');
+      add(row, el('span', meta.startedAt + ' · ' + modeLabel + ' · ' + t(status)));
       if (canResume) add(row, button('Resume', () => { resume(meta); $('history').open = false; }));
       if (status === 'Completed') {
         const output = el('textarea'); output.readOnly = true; output.hidden = true;
@@ -488,8 +524,8 @@
   }
   function updateReview() {
     approved = Boolean(fingerprint && read(prefix + 'review:' + fingerprint)?.confirmed === true);
-    $('review-status').textContent = approved ? 'Local confirmation recorded for this content revision.' :
-      'Pending local teacher confirmation.' + (fingerprint ? '' : ' Use a secure local origin to enable confirmation.');
+    $('review-status').textContent = approved ? t('Local confirmation recorded for this content revision.') :
+      t('Pending local teacher confirmation.') + (fingerprint ? '' : ' Use a secure local origin to enable confirmation.');
     $('approve').disabled = !fingerprint || !$('checks').querySelectorAll('input:checked').length ||
       $('checks').querySelectorAll('input:checked').length !== checks.length || approved;
     if (!active && api) render();
@@ -527,10 +563,11 @@
       rules.validate(content); api = makeApi(); window.__GA__ = api; note();
       $('source-title').textContent = content.source.title + ' · ' + content.source.id;
       for (const c of Object.values(content.cards)) add($('source-list'), add(el('div', undefined, 'source-item'),
-        el('b', c.id), el('p', c.text), el('p', locationText(c), 'meta')));
+        el('b', c.id), raw('p', c.text), el('p', locationText(c), 'meta')));
       for (const v of content.vocabulary) add($('vocabulary-list'), add(el('div', undefined, 'source-item'),
-        el('b', v.id + ' · ' + v.term), el('p', v.meaning),
-        el('p', 'Print ' + v.printedPage + ' / PDF ' + v.pdfPage, 'meta')));
+        raw('b', v.id + ' · ' + v.term), raw('p', v.meaning),
+        el('p', (locale.language === 'vi' ? 'Trang in ' : 'Print ') + v.printedPage +
+          (locale.language === 'vi' ? ' / PDF ' : ' / PDF ') + v.pdfPage, 'meta')));
       reviewDesk();
       teacherLogic();
       if (crypto.subtle) {

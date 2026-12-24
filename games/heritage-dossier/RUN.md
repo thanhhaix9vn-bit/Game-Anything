@@ -1,44 +1,27 @@
-# Heritage Dossier
+# Heritage Dossier — tự học
 
-From the repository root run `node gamehub/serve.mjs`, open the printed localhost URL,
-and select **Heritage Dossier** in GameHub. No account or external service is required.
-For direct play, serve `games/heritage-dossier` with a local static server and open
-`game/index.html`. Use localhost for browser cryptography and local confirmation.
+Từ thư mục gốc chạy `node gamehub/serve.mjs`, mở URL localhost được in ra và
+chọn Heritage Dossier. Không cần tài khoản hoặc xác nhận giáo viên để chơi.
 
-Choose **Start guided play · Chơi có hướng dẫn** for a preview with guidance
-inside the real H1 task. Select **Begin investigation**, inspect a scene marker,
-open a source card, read its location, choose a finding and link evidence.
-The guide highlights the next controls. Use **Pause guide** or **Skip guide**
-to play freely. **How to play** opens help at any time. Closing help does not
-complete the guide. Resume it from H1 while it is still applicable.
+Chọn **Bắt đầu có hướng dẫn**. H1 chỉ rõ từng thao tác khám phá, mở thẻ,
+đọc nguồn, chọn nhận định, nối chứng cứ và nộp. Có thể tạm dừng hoặc bỏ qua
+hướng dẫn. **Cách chơi** mở trợ giúp. Dùng **Cần gợi ý** và **Gợi ý tiếp theo**
+để xem từng mức. Sửa nhận định theo phản hồi. Điểm tính theo lần nộp đầu.
 
-**Classroom play** becomes available after local teacher confirmation in
-**Teacher desk**. It also starts with the H1 guide. Use the link buttons on any
-device or drag inspected cards on desktop. Hints are available in each dossier.
-Revise after feedback until the file is supported.
-The first submission sets the score; later corrections do not change it.
+**Tiếp tục lượt trước** mở lượt chưa hoàn thành gần nhất trên cùng trình duyệt
+và origin. Lịch sử tại máy cho phép xem các lượt cũ. Chơi lại tạo lượt mới.
+Lượt Classroom cũ chỉ để xem. Trình duyệt có thể xóa hoặc sửa dữ liệu tại máy.
+Điểm do client báo cáo, chưa xác minh mức thành thạo.
 
-**Classroom play** requires local teacher self-confirmation for the current content
-fingerprint. See the [teacher guide](TEACHER_GUIDE.md). This is a browser-local
-convenience, not authenticated approval. Direct textbook verification remains pending.
+Nút EN/VI đổi ngôn ngữ giao diện. Nội dung học và đáp án Unit 6 giữ tiếng Anh.
+**Góc kiểm duyệt** dành cho giáo viên rà soát nội dung. Xem [hướng dẫn](TEACHER_GUIDE.md).
 
-The final report is copyable. Anonymous local action history supports resume on the
-same browser and origin. If storage is blocked, new actions remain in memory only.
-Restart ends the unfinished attempt; a new attempt has a new record. Browser storage
-can be altered or cleared. Results are client-reported and do not establish mastery.
-
-## Tests
+Kiểm thử từ root
 
 ```text
-node --test games/heritage-dossier/tests/rules.test.mjs games/heritage-dossier/tests/first-guide.test.mjs
+node --test games/heritage-dossier/tests/rules.test.mjs games/heritage-dossier/tests/first-guide.test.mjs games/heritage-dossier/tests/ui-locale.test.mjs
 node games/heritage-dossier/tests/browser.mjs
 ```
 
-The browser test uses the existing Playwright dependency and installed Chrome.
-Set `G1_SCREENSHOTS=1` to refresh first-player screenshots in `evidence/`. On PowerShell use
-`$env:G1_SCREENSHOTS='1'; node games/heritage-dossier/tests/browser.mjs`.
-
-Guide status is a session preference stored separately from attempt history.
-Reload and resume on the same tab to retain it. If the preference is unavailable
-in another tab, the guide is paused until resumed. Completion requires finishing
-the guided H1 feedback step. Skipping or closing help never awards completion.
+Kiểm thử trình duyệt dùng Playwright và Chrome đã cài. Đặt `G1_SCREENSHOTS=1`
+để cập nhật ảnh thực tế trong `evidence/`.

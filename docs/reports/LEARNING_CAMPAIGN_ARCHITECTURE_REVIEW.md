@@ -1,3 +1,5 @@
+> **Tài liệu lịch sử trước D-012.** Các mô tả Classroom và hai chế độ dưới đây thuộc thiết kế hoặc thử nghiệm cũ. Định hướng hiện hành là [Home Learning](../architecture/HOME_LEARNING_ARCHITECTURE.md). Giữ nội dung để truy vết.
+
 # Learning Campaign — Báo cáo rà soát kiến trúc
 
 ## 1. Phạm vi và trạng thái

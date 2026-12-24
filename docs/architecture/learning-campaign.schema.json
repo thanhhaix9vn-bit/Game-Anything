@@ -1,6 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Learning Campaign interchange contract v1",
+  "$comment": "Historical pre-D-012 experiment. The classroom mode in this schema is not the current Home Learning product contract.",
   "type": "object",
   "properties": {
     "schemaVersion": {
