@@ -55,6 +55,36 @@ footer{font-size:.8rem;color:var(--muted);text-align:center;margin-top:1.4rem}
 }
 @media(prefers-reduced-motion:no-preference){button{transition:background .12s,border-color .12s}}
 
+/* G1 revision 2: illustrated field missions */
+.feedback-picker{display:flex;align-items:center;gap:.35rem;font-size:.72rem;color:var(--paper)}
+.feedback-picker select{max-width:112px;min-height:36px;border-radius:7px;border:1px solid #829997;padding:.25rem;background:#fdf9ed;color:var(--ink)}
+.mission-map{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem;margin:.8rem 0 1rem}
+.journey-stop{display:grid;grid-template-columns:36px 1fr;column-gap:.45rem;align-items:center;min-width:0;padding:.55rem;border:1px solid var(--line);border-radius:9px;background:#ede8dc;color:#5d6b66}
+.journey-stop b,.journey-stop small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.journey-stop small{grid-column:2;font-size:.68rem}.stop-number{grid-row:1/3;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#b3bcb2;font-family:Georgia,serif;font-weight:750}
+.journey-stop.current{background:#e4efdf;border-color:#43796a;color:var(--ink)}.journey-stop.current .stop-number,.journey-stop.filed .stop-number{background:#1d625d;color:white}.journey-stop.filed{background:#edf2e7}
+.illustrated-stage{position:relative;overflow:hidden;border:1px solid #4e7068;border-radius:14px;background:#456b62;box-shadow:0 7px 20px #12363a20;isolation:isolate}
+.scene-art{display:block;width:100%;height:auto;aspect-ratio:800/340}.fiction-tag{position:absolute;top:.65rem;left:.65rem;padding:.25rem .5rem;border:1px solid #f0d79e;border-radius:20px;background:#173b3deb;color:#fff7df;font-size:.66rem;font-weight:800;letter-spacing:.08em}
+.scene-hotspot{position:absolute;z-index:2;transform:translate(-50%,-50%);border:2px solid #fff1c7;border-radius:999px;background:#134d47;color:white;box-shadow:0 3px 12px #142e3580;font-size:clamp(.68rem,1.2vw,.88rem);white-space:nowrap;animation:field-arrive .32s ease-out both}
+.scene-hotspot:disabled{opacity:1;background:#e3bd72;color:#173b3d;border-color:white}.location-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.65rem;margin:.7rem 0 1rem}
+.location-card{display:grid;align-content:start;gap:.45rem;min-width:0;padding:.8rem;border:1px solid #c8baa0;border-radius:10px;background:#fffdf6;box-shadow:0 2px 8px #483d2610}
+.location-card.found{background:#f1f4e8;border-color:#8ba78d}.location-card .clue-pick{text-align:left}.location-card small{color:#576a61;line-height:1.4}
+.mission-board{padding:clamp(.9rem,2vw,1.35rem);border:1px solid #c4b38d;border-radius:14px;background:linear-gradient(135deg,#f1ead9,#fbf8ef 55%,#e4eee5);box-shadow:0 5px 15px #243a3010}
+.mission-board>.eyebrow{color:#68744f}.board-title{margin:.2rem 0}.finding-track,.proposal-steps,.connect-actions{display:flex;flex-wrap:wrap;gap:.45rem;margin:.65rem 0}
+.weave-board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin:.7rem 0;padding:.7rem;border:1px solid #b9c8af;border-radius:10px;background:#f4f7eb}.weave-board>*{min-width:0}.weave-board small{display:block;color:var(--muted);line-height:1.45}.weave-clue{width:100%;text-align:left}
+.finding-chip{flex:1 1 145px;text-align:left}.evidence-connectors{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.65rem;margin:.8rem 0}
+.evidence-slot{min-width:0;padding:.7rem;border:1px dashed #aa9871;border-radius:10px;background:#fffdf8}.evidence-slot> b{display:block;margin-bottom:.45rem}.connect-button{font-size:.82rem}
+.source-clue{display:grid;gap:.3rem;min-width:0;padding:.65rem;border-left:3px solid #bd8a43;border-radius:4px;background:#fffdf7}.source-clue.selected{border-left-color:#287365;background:#f4f7ed}.source-clue p{margin:.15rem 0;font-family:Georgia,serif;line-height:1.45}.source-clue small{color:#556963;font-size:.72rem}
+.plan-track{display:flex;gap:.5rem;flex-wrap:wrap;padding-left:1.5rem}.plan-track li{padding:.45rem .65rem;border-radius:7px;background:#dce9dd}.hint-box{margin:.8rem 0;padding:.7rem .85rem;border-left:3px solid #bc8b48;background:#fff6e4;border-radius:5px}
+.resolution-scene,.final-report{padding:clamp(1rem,3vw,2rem);border-radius:15px;background:linear-gradient(140deg,#e9efe2,#fffaf0);border:1px solid #c8d2bc}.resolution-scene.needs-work{background:linear-gradient(140deg,#f4ead9,#fffaf0)}
+.resolution-art{max-height:180px;object-fit:cover;border-radius:10px;border:1px solid #789488;margin:.35rem 0 .8rem}.needs-work .resolution-art{filter:saturate(.75)}.resolved .resolution-art{filter:saturate(1.12)}
+.resolution-stamp{display:inline-block;padding:.3rem .6rem;border:2px solid #387464;border-radius:5px;color:#286757;font-size:.7rem;font-weight:800;letter-spacing:.1em;transform:rotate(-1deg)}.feedback-copy{max-width:70ch;font-size:1.05rem;line-height:1.6}
+.report-line{display:grid;grid-template-columns:1.4fr 1fr 1fr auto;align-items:center;gap:.6rem;padding:.7rem 0;border-bottom:1px solid var(--line)}.report-line small{color:var(--muted)}
+.guide-target{outline:4px solid #ffc85d!important;outline-offset:3px!important;box-shadow:0 0 0 7px #ffdc7970,0 4px 14px #15363c45!important;position:relative;z-index:5}
+@keyframes field-arrive{from{opacity:0;transform:translate(-50%,-42%) scale(.9)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@media(prefers-reduced-motion:reduce){.scene-hotspot{animation:none!important;scroll-behavior:auto!important}}
+@media(max-width:680px){.masthead{align-items:flex-start}.header-tools{flex-wrap:wrap;justify-content:flex-end;max-width:62vw}.feedback-picker{display:flex;font-size:.65rem}.feedback-picker select{max-width:118px;min-height:34px}.mode{max-width:100%;font-size:.68rem}.mission-map{grid-template-columns:repeat(2,minmax(0,1fr))}.scene-hotspot{max-width:42%;white-space:normal;min-height:42px;font-size:.7rem;padding:.3rem .5rem}.fiction-tag{font-size:.55rem}.report-line{grid-template-columns:1fr auto}.report-line small{grid-column:1}.report-line span{grid-column:1}.evidence-connectors{grid-template-columns:1fr}}
+@media(max-width:390px){.mission-map{gap:.3rem}.journey-stop{grid-template-columns:28px 1fr;padding:.35rem}.stop-number{width:25px;height:25px}.journey-stop b{font-size:.78rem}.journey-stop small{font-size:.58rem}.scene-hotspot{font-size:.62rem;max-width:45%}}
+
 /* Field archive */
 .header-tools,.guide-top,.mission-tools{display:flex;align-items:center;justify-content:space-between;gap:.7rem}
 .header-tools button,.guide-top button{min-height:36px;font-size:.82rem}

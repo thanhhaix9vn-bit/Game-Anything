@@ -21,8 +21,12 @@ integrating a production backend. Phase 0 remains open.
 - [x] Survey repository games/templates and review G1 gameplay, visual design,
       reusable mechanics and research limitations. See
       [repository game research](docs/reports/REPOSITORY_GAME_RESEARCH_AND_G1_REVIEW.md).
-- [ ] Review the G1 redesign recommendations with the project owner before
-      selecting a new gameplay loop or changing game code.
+- [x] Implement G1 revision 2 with four distinct source-grounded missions,
+      contextual H1 guidance, local append-only action history, r1 read-only
+      compatibility, unit/browser checks and screenshots. See the
+      [implementation report](docs/reports/G1_COMPLETE_GAMEPLAY_REDESIGN_REPORT.md).
+- [ ] Obtain teacher review of r2 answer logic, especially the added H2 clue
+      comparison task, and run unassisted learner usability observations.
 
 ## Later increments
 

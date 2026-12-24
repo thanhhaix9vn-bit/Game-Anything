@@ -1,26 +1,42 @@
-# Hướng dẫn kiểm duyệt — Heritage Dossier
+# Teacher preview and content review — Heritage Dossier
 
-1. Mở game theo [RUN.md](RUN.md). Học sinh có thể tự bắt đầu.
-2. Mở **Góc kiểm duyệt**, xem logic bốn hồ sơ và **Tra cứu nguồn**.
-3. Đối chiếu diễn giải, trang in/PDF, đáp án thay thế và quyền sử dụng với
-   học liệu được phép. Kiểm tra tiếng Anh và phản hồi tiếng Việt.
-4. Nếu cần, ghi xác nhận cục bộ sau khi hoàn tất checklist. Xác nhận chỉ là
-   tự khai trong trình duyệt. Có thể gỡ xác nhận mà không chặn người học.
+Open the game from [RUN.md](RUN.md), then open **Teacher desk** and expand the
+preview of dossier logic. The optional local checklist helps review the content
+but does not authenticate a teacher or publish the game. Learners can start
+without using this desk.
 
-Việc đối chiếu trực tiếp với SGK còn chờ giáo viên. Hệ thống chưa xác thực
-danh tính, chưa xuất bản có kiểm soát và chưa xác minh thành tích.
+## Revision 2 review points
 
-## Hướng dẫn người học
+- **H1:** the illustrated mixed site is explicitly fictional. Evidence IDs
+  `U6-K01`, `U6-K03` and `U6-K06` keep their existing source relationships.
+- **H2:** the activity now asks learners to compare `U6-K05` with `U6-K06`
+  before linking either as the supporting card. This comparison is a new
+  design-inference mechanic grounded in the existing mapped cards; the previous
+  accepted answer alternatives remain `U6-K05` or `U6-K06`. Please review this
+  added comparison task before any publication.
+- **H3:** online and student-group lanes retain the existing alternatives
+  `U6-R01`–`U6-R03` and `U6-R04`–`U6-R05`; `U6-R06` remains context, not a group
+  by itself.
+- **H4:** arranging an event and a learning opportunity is a design-inference
+  activity using the existing proposal objective. `U6-R07` or `U6-R08` remain
+  accepted supporting evidence alternatives.
 
-H1 dùng coachmark theo ngữ cảnh neo vào control đang cần thao tác. Các bước
-được khai báo riêng trong `game/first-guide.js`; `game/contextual-guide.js`
-chỉ chịu trách nhiệm hiển thị, định vị trong viewport, focus, gợi ý thêm và
-tạm dừng/bỏ qua. Hướng dẫn chuyển bước sau thao tác game tương ứng; việc đóng
-coachmark không hoàn tất bước. Người học vẫn có thể thao tác game tự do.
+Source cards keep their source identity and printed/PDF page locations. They are
+paraphrases from the project knowledge map (`map_reviewed`); teacher review is
+still pending. Fictional settings, arrangement steps and simulation behavior
+must not be presented as textbook facts. Listening answers, unsupported
+musical/cultural details, current legal claims and external heritage status are
+not added.
 
-Coachmark và nội dung hướng dẫn có thể cấu hình theo ngôn ngữ độc lập với nội
-dung bài học. G1 hiện dùng hướng dẫn tiếng Việt hoặc tiếng Anh, còn evidence,
-scenario và đáp án học tập vẫn là tiếng Anh. Trạng thái hướng dẫn riêng trong
-session storage, không tham gia điểm hoặc attempt event log. Xem ảnh browser
-thật tại `evidence/guide-scene.png`, `evidence/guide-feedback.png` và
-`evidence/guide-mobile.png`.
+## History, trust and review limits
+
+New runs use content revision `u6-g1-r2` and rules version `2`. Existing
+`u6-g1-r1` local metadata and events are retained unchanged and displayed as
+read-only history. The client does not migrate old logs or replay them under
+new rules. New actions are append-only in local browser storage. Browser-local
+results are claimed and editable by the learner; scores do not establish
+mastery. This checklist is not authenticated review or publication.
+
+Direct textbook verification, real learner testing and publication approval
+remain outstanding. See the [complete gameplay redesign report](../../docs/reports/G1_COMPLETE_GAMEPLAY_REDESIGN_REPORT.md)
+for implementation scope, test results, screenshots and known limitations.

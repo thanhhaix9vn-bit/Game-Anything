@@ -4,231 +4,104 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { serveHub } from '../../../gamehub/serve.mjs';
 
-const hub = await serveHub();
-const dir = fileURLToPath(new URL('../evidence/', import.meta.url));
-async function shot(page, name) {
-  if (process.env.G1_SCREENSHOTS !== '1') return;
-  await mkdir(dir, { recursive: true });
-  await page.screenshot({ path: dir + '/' + name + '.png', fullPage: name === 'guide-feedback' });
-}
-const click = (p, name) => p.getByRole('button', { name, exact: true }).click();
-const heading = (p, name) => p.getByRole('heading', { name, exact: true }).waitFor();
-const guideTitle = (p, name) => p.locator('#contextual-guide strong').getByText(name, { exact: true }).waitFor();
-async function start(p) {
-  await click(p, 'Start guided play');
-  await click(p, 'Begin investigation');
-}
+const hub = await serveHub(), dir = fileURLToPath(new URL('../../../docs/reports/assets/g1-redesign/', import.meta.url));
 let browser;
+async function shot(page, name) { if (process.env.G1_SCREENSHOTS === '1') { await mkdir(dir, { recursive: true }); await page.screenshot({ path: dir + '/' + name + '.png', fullPage: true }); } }
+const click = (page, name) => page.getByRole('button', { name, exact: true }).click();
+const heading = (page, name) => page.getByRole('heading', { name, exact: true }).waitFor();
+const choose = (page, name) => click(page, name);
 try {
   const catalog = await (await fetch(hub.url + 'catalog.json')).json();
-  assert.ok(catalog.games.some(g => g.id === 'heritage-dossier' && g.playable));
+  assert.ok(catalog.games.some(game => game.id === 'heritage-dossier' && game.playable));
   const launch = await (await fetch(hub.url + 'play/heritage-dossier/launch.json')).json();
   browser = await chromium.launch({ channel: 'chrome', headless: true });
-  const desktop = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-  const hubPage = await desktop.newPage(), errors = [];
-  hubPage.on('pageerror', e => errors.push(e.message));
-  await hubPage.goto(hub.url + 'play/heritage-dossier/');
-  await hubPage.waitForLoadState('networkidle');
-  const frame = hubPage.frameLocator('iframe');
-  await frame.locator('html[data-heritage-ready="true"]').waitFor();
-  await heading(frame, 'Bắt đầu tự học');
-  await frame.getByText('Bạn là điều tra viên.', { exact: false }).waitFor();
-  assert.equal(await frame.getByRole('button', { name: /Classroom play|Chơi trên lớp/ }).count(), 0);
-  await frame.locator('#language').click();
-  await start(frame);
-  await guideTitle(frame, 'Mission objective');
-  assert.equal(await frame.locator('#contextual-guide').isVisible(), true);
-  assert.equal(await frame.locator('#contextual-guide').evaluate(node => {
-    const target = document.querySelector('[data-guide-step="scene"]');
-    const a = node.getBoundingClientRect(), b = target.getBoundingClientRect();
-    return a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top;
-  }), true);
-  assert.ok(await frame.getByRole('button', { name: 'Submit finding' }).isDisabled());
-  await click(frame, 'Inspect Landscape');
-  await guideTitle(frame, 'Open an evidence card');
-  await frame.locator('.evidence-card[data-action="inspect-U6-K03"]').click();
-  await guideTitle(frame, 'Read and check the source');
-  await click(frame, 'I read the source · Continue');
-  await click(frame, 'Natural');
-  await click(frame, 'Link to General rule');
-  await click(frame, 'Submit finding');
-  await heading(frame, 'Review your finding');
-  await frame.getByText('Natural alone leaves out the old temple.', { exact: false }).waitFor();
-  await frame.getByText('This slot asks for the general rule', { exact: false }).waitFor();
-  if (process.env.G1_SCREENSHOTS === '1') {
-    await frame.locator('#app').screenshot({ path: dir + '/error-feedback.png' });
-  }
-  await click(frame, 'Revise finding');
-  await click(frame, 'Both natural and cultural');
-  await click(frame, 'U6-K01');
-  await click(frame, 'Link to General rule');
-  await click(frame, 'Submit finding');
-  await click(frame, 'Finish H1 guide and continue');
-  await frame.getByText('H1 guide completed.', { exact: false }).waitFor();
-  await click(frame, 'Need a hint?');
-  await click(frame, 'Next hint');
-  await frame.getByText('Hint 2 / 3', { exact: false }).waitFor();
-  await click(frame, 'Hide hint');
-  async function solve(p, cards, choice, slots) {
-    for (let i = 0; i < cards.length; i++) {
-      await p.getByRole('button', { name: new RegExp('^(✓ )?' + cards[i] + '$') }).click();
-      if (cards[i] === 'U6-K06') {
-        await p.locator('.evidence-card[data-action="inspect-' + cards[i] + '"]').dragTo(p.locator('.drop-slot').first());
-      } else await click(p, 'Link to ' + slots[i]);
-    }
-    await click(p, choice);
-    await click(p, 'Submit finding');
-    await click(p, 'Continue');
-  }
-  await solve(frame, ['U6-K06'], 'Cultural', ['Example of cultural value']);
-  await solve(frame, ['U6-R03', 'U6-R05'], 'Online activity and student group', ['Online activity', 'Student group']);
-  await solve(frame, ['U6-R08'], 'Folk club', ['Supporting card']);
-  await heading(frame, 'Investigation report');
-  await frame.getByText('First-pass score 75 / 100.', { exact: false }).waitFor();
-  await click(frame, 'Show copyable report');
-  assert.match(await frame.getByLabel('Copyable result').inputValue(), /not_assessed/);
-  assert.deepEqual(await frame.locator('body').evaluate(() => ({
-    hasEvents: Object.keys(localStorage).some(key => key.includes(':event:')),
-    guideInAttemptLog: Object.keys(localStorage).some(key => key.includes(':guide:')),
-    completedGuide: Object.keys(sessionStorage).some(key => key.includes(':guide:') &&
-      JSON.parse(sessionStorage.getItem(key)).status === 'completed'),
-  })), { hasEvents: true, guideInAttemptLog: false, completedGuide: true });
-  await click(frame, 'New attempt');
+  const desktop = await browser.newContext({ viewport: { width: 1440, height: 920 } }), page = await desktop.newPage(), errors = [];
+  page.on('pageerror', error => errors.push(error.message)); page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+  await page.goto(launch.entry); await page.locator('html[data-heritage-ready="true"]').waitFor();
+  await heading(page, 'Hồ sơ thực địa đang chờ điều tra viên'); await shot(page, 'redesign-desktop-home');
+  await page.locator('#language').click(); await page.locator('#feedback-language').selectOption('vi');
+  assert.equal(await page.locator('#language').textContent(), 'VI');
+  await click(page, 'Start a guided investigation'); await heading(page, 'Mission 1 · Survey the field'); await shot(page, 'redesign-desktop-mission');
+  await page.getByRole('button', { name: 'Hide guidance' }).click();
+  assert.equal(await page.evaluate(() => JSON.parse(sessionStorage.getItem(Object.keys(sessionStorage).find(key => key.includes(':guide:')))).status), 'paused');
+  await click(page, 'Guidance'); await page.getByRole('button', { name: 'Skip guidance' }).click();
+  assert.equal(await page.evaluate(() => JSON.parse(sessionStorage.getItem(Object.keys(sessionStorage).find(key => key.includes(':guide:')))).status), 'skipped');
+  await click(page, 'Guidance');
+  await click(page, 'Enter the field');
+  await page.locator('#contextual-guide strong').getByText('Explore the field site', { exact: true }).waitFor();
+  await click(page, '◉ Landscape overlook'); await page.locator('#contextual-guide strong').getByText('Collect a clue', { exact: true }).waitFor();
+  await click(page, '+ Collect clue · U6-K03'); await page.locator('#contextual-guide strong').getByText('Make a finding', { exact: true }).waitFor();
+  await click(page, '◉ Field archive'); await click(page, '+ Collect clue · U6-K01');
+  await choose(page, 'Both natural and cultural'); await page.locator('#contextual-guide strong').getByText('Connect evidence', { exact: true }).waitFor();
+  await click(page, 'Connect U6-K01 to General rule'); await page.locator('#contextual-guide strong').getByText('Test your reasoning', { exact: true }).waitFor(); await click(page, 'Test finding');
+  await heading(page, 'Finding supported');
+  await shot(page, 'redesign-desktop-feedback');
+  await page.locator('#contextual-guide strong').getByText('Use the feedback', { exact: true }).waitFor();
+  assert.match(await page.locator('.feedback-copy').textContent(), /Cảnh có cả hai loại giá trị/);
+  await click(page, 'Pause and leave investigation'); await heading(page, 'A field archive needs an investigator'); await page.reload();
+  await click(page, 'Continue investigation'); await heading(page, 'Finding supported');
+  await click(page, 'Continue journey'); await heading(page, 'Mission 2 · A file on folk singing');
+  assert.equal(await page.evaluate(() => JSON.parse(sessionStorage.getItem(Object.keys(sessionStorage).find(key => key.includes(':guide:')))).status), 'completed');
+  await click(page, '◉ Performance space'); await click(page, '+ Collect clue · U6-K05');
+  await click(page, '◉ Community board'); await click(page, '+ Collect clue · U6-K06');
+  await click(page, 'Compare · U6-K05'); await click(page, 'Compare · U6-K06');
+  await choose(page, 'Cultural'); await click(page, 'Connect U6-K05 to Example of cultural value'); await click(page, 'Test finding'); await heading(page, 'Finding supported'); await click(page, 'Continue journey');
+  await heading(page, 'Mission 3 · Two ways to involve young people');
+  await click(page, '◉ Campaign desk'); await click(page, '+ Collect clue · U6-R03');
+  await click(page, '◉ Student group table'); await click(page, '+ Collect clue · U6-R05');
+  await choose(page, 'Online activity and student group'); await click(page, 'Connect U6-R03 to Online activity'); await click(page, 'Connect U6-R05 to Student group');
+  await click(page, 'Test participation plan'); await heading(page, 'Finding supported'); await click(page, 'Continue journey');
+  await heading(page, 'Mission 4 · The arts practice proposal');
+  await click(page, '◉ Folk club room'); await click(page, '+ Collect clue · U6-R08');
+  await click(page, '+ Plan a shared arts event'); await click(page, '+ Add a way for students to learn');
+  await choose(page, 'Folk club'); await click(page, 'Connect U6-R08 to Supporting card'); await click(page, 'Present proposal');
+  await heading(page, 'Finding supported'); await click(page, 'Continue journey'); await heading(page, 'The field report');
+  await page.getByText('First-pass score 100 / 100.', { exact: false }).waitFor(); await shot(page, 'redesign-desktop-report');
+  await click(page, 'Show copyable report'); assert.match(await page.getByLabel('Copyable result').inputValue(), /"trust": "claimed"/);
+  assert.match(await page.getByLabel('Copyable result').inputValue(), /"mastery": "not_assessed"/);
+  const logs = await page.evaluate(() => Object.keys(localStorage).filter(key => key.includes(':event:')).map(key => JSON.parse(localStorage.getItem(key))));
+  assert.ok(logs.length > 10);
+  for (const id of new Set(logs.map(event => event.attemptId))) { const run = logs.filter(event => event.attemptId === id).sort((a, b) => a.seq - b.seq); assert.ok(run.every((event, index) => event.seq === index + 1)); }
+  assert.ok(logs.every(event => event.type === 'action'));
   assert.deepEqual(errors, []);
-  console.log('PASS GameHub guided H1, wrong choice/link, correction, four dossiers and first-pass score');
+  console.log('PASS GameHub: all four redesigned missions, source-backed findings, history and claimed result');
 
-  const page = await desktop.newPage();
-  await page.goto(launch.entry);
-  await shot(page, 'first-start');
-  await page.locator('#language').click();
-  await start(page);
-  await shot(page, 'guide-scene');
-  await page.locator('#language').click();
-  await shot(page, 'home-guide-vi');
-  await page.locator('#language').click();
-  await page.waitForFunction(() => document.querySelector('.guide-idle-hint'));
-  const extraHint = page.locator('#contextual-guide').getByRole('button', { name: 'Need a hint?' });
-  await extraHint.focus(); await extraHint.press('Enter');
-  await page.getByText('Read the mission brief before choosing a marker.', { exact: true }).waitFor();
-  const dismiss = page.getByRole('button', { name: 'Hide guidance' });
-  await dismiss.focus(); await dismiss.press('Escape');
-  assert.equal(await page.locator('#contextual-guide').isVisible(), false);
-  assert.equal(await page.evaluate(() => {
-    const key = Object.keys(sessionStorage).find(k => k.includes(':guide:'));
-    return JSON.parse(sessionStorage.getItem(key)).status;
-  }), 'paused');
-  await click(page, 'Guidance');
-  await guideTitle(page, 'Mission objective');
-  await click(page, 'Skip guidance');
-  assert.equal(await page.locator('#contextual-guide').isVisible(), false);
-  assert.equal(await page.evaluate(() => {
-    const key = Object.keys(sessionStorage).find(k => k.includes(':guide:'));
-    return JSON.parse(sessionStorage.getItem(key)).status;
-  }), 'skipped');
-  await page.reload();
-  await page.getByText('Local attempt history · Lịch sử tại máy').click();
-  await click(page, 'Resume');
-  assert.equal(await page.locator('#contextual-guide').isVisible(), false);
-  await click(page, 'Guidance');
-  await guideTitle(page, 'Mission objective');
-  const marker = page.getByRole('button', { name: 'Inspect Landscape', exact: true });
-  await marker.focus(); await marker.press('Enter');
-  await guideTitle(page, 'Open an evidence card');
-  await click(page, 'U6-K01');
-  await shot(page, 'guide-source');
-  await page.reload();
-  await page.getByText('Local attempt history · Lịch sử tại máy').click();
-  await click(page, 'Resume');
-  await guideTitle(page, 'Read and check the source');
-  await click(page, 'I read the source · Continue');
-  await click(page, 'Both natural and cultural');
-  await click(page, 'Link to General rule');
-  await click(page, 'Submit finding');
-  await shot(page, 'guide-feedback');
-  await click(page, 'Finish H1 guide and continue');
-  await click(page, 'End attempt / restart');
-  await click(page, 'Teacher desk');
-  await page.getByText('Preview all dossiers and answer logic').click();
-  assert.equal(await page.locator('.teacher-file').count(), 4);
-  for (const checkbox of await page.locator('#checks input').all()) await checkbox.check();
-  await click(page, 'Confirm this content locally');
-  await click(page, 'Start guided play');
-  await click(page, 'Begin investigation');
-  await click(page, 'Inspect Landscape');
-  await click(page, 'U6-K01');
-  const other = await desktop.newPage();
-  await other.goto(launch.entry);
-  await other.locator('#language').click();
-  await other.getByText('Local attempt history · Lịch sử tại máy').click();
-  await other.getByRole('button', { name: 'Resume' }).first().click();
-  assert.equal(await other.locator('#contextual-guide').isVisible(), false);
-  await click(other, 'Guidance');
-  await guideTitle(other, 'Mission objective');
-  await click(page, 'I read the source · Continue');
-  await click(page, 'Both natural and cultural');
-  await click(other, 'Inspect Landscape');
-  await other.getByRole('alert').getByText('History changed in another tab.', { exact: false }).waitFor();
-  await other.close();
-  await click(page, 'Remove local confirmation');
-  await click(page, 'Link to General rule');
-  await guideTitle(page, 'Submit your finding');
-  await page.reload();
-  await click(page, 'Continue learning');
-  await guideTitle(page, 'Submit your finding');
-  console.log('PASS pause, skip, help, resume, reload, optional review, conflict and home continuation');
+  const keyboard = await desktop.newPage(), keyboardErrors = [];
+  keyboard.on('pageerror', error => keyboardErrors.push(error.message)); keyboard.on('console', message => { if (message.type() === 'error') keyboardErrors.push(message.text()); });
+  await keyboard.goto(launch.entry); await keyboard.locator('#language').click();
+  const startButton = keyboard.getByRole('button', { name: 'Start a guided investigation' }); await startButton.focus(); await startButton.press('Enter');
+  const enterField = keyboard.getByRole('button', { name: 'Enter the field' }); await enterField.focus(); await enterField.press('Enter');
+  const explore = keyboard.getByRole('button', { name: '◉ Landscape overlook' }); await explore.focus(); await explore.press('Space');
+  await keyboard.getByRole('button', { name: '+ Collect clue · U6-K03' }).waitFor();
+  assert.deepEqual(keyboardErrors, []); await keyboard.close(); console.log('PASS keyboard-only start, enter and explore controls');
 
-  const legacy = await desktop.newPage();
-  await legacy.goto(launch.entry);
-  await legacy.evaluate(async () => {
-    const bytes = new TextEncoder().encode(JSON.stringify({
-      content: window.HeritageContent, rulesVersion: window.HeritageRules.version,
-    }));
-    const digest = await crypto.subtle.digest('SHA-256', bytes);
-    const fingerprint = Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, '0')).join('');
-    const prefix = 'heritage-dossier:v1:attempt:legacy-classroom';
-    localStorage.setItem(prefix + ':meta', JSON.stringify({
-      id: 'legacy-classroom', mode: 'classroom', revision: window.HeritageContent.revision,
-      fingerprint, startedAt: new Date(0).toISOString(),
-    }));
-    localStorage.setItem(prefix + ':event:00000001:legacy-event', JSON.stringify({
-      eventId: 'legacy-event', attemptId: 'legacy-classroom', seq: 1,
-      at: new Date(0).toISOString(), type: 'action', action: 'start',
-    }));
-  });
-  await legacy.reload();
-  await legacy.getByText('Lịch sử lượt chơi tại máy').click();
-  const legacyRow = legacy.getByText('Lượt cũ · chỉ đọc · Đang chơi', { exact: false });
-  await legacyRow.waitFor();
-  assert.equal(await legacyRow.locator('xpath=..').getByRole('button').count(), 0);
-  const legacyRows = await legacy.evaluate(() => ({
-    meta: localStorage.getItem('heritage-dossier:v1:attempt:legacy-classroom:meta'),
-    event: localStorage.getItem('heritage-dossier:v1:attempt:legacy-classroom:event:00000001:legacy-event'),
-  }));
-  assert.ok(legacyRows.meta); assert.ok(legacyRows.event);
-  await click(legacy, 'Bắt đầu có hướng dẫn');
-  assert.ok(await legacy.getByRole('button', { name: 'Mở cuộc điều tra' }).isVisible());
-  console.log('PASS synthetic legacy Classroom attempt remains intact and read-only');
-  await legacy.close();
+  const legacy = await desktop.newPage(); await legacy.goto(launch.entry);
+  await legacy.evaluate(() => {
+    const key = 'heritage-dossier:v1:attempt:legacy-r1';
+    localStorage.setItem(key + ':meta', JSON.stringify({ id: 'legacy-r1', mode: 'home', revision: 'u6-g1-r1', rulesVersion: '1', fingerprint: 'old-digest', startedAt: new Date(0).toISOString() }));
+    localStorage.setItem(key + ':event:00000001:old-event', JSON.stringify({ eventId: 'old-event', attemptId: 'legacy-r1', seq: 1, at: new Date(0).toISOString(), type: 'action', action: 'start' }));
+  }); await legacy.reload(); await legacy.getByText('Lịch sử lượt chơi tại máy').click();
+  await legacy.getByText('Lịch sử · phiên bản trước · chỉ đọc', { exact: false }).waitFor();
+  await click(legacy, 'Xem lịch sử được giữ nguyên');
+  assert.match(await legacy.getByLabel('Attempt history').last().inputValue(), /u6-g1-r1/);
+  const before = await legacy.evaluate(() => localStorage.getItem('heritage-dossier:v1:attempt:legacy-r1:event:00000001:old-event'));
+  assert.match(before, /"action":"start"/);
+  await legacy.close(); console.log('PASS r1 attempt remains unchanged and read-only under r2');
 
   const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const phone = await mobile.newPage();
-  await phone.goto(launch.entry);
-  await phone.getByRole('button', { name: 'Bắt đầu có hướng dẫn' }).tap();
-  await phone.getByRole('button', { name: 'Mở cuộc điều tra' }).tap();
-  await shot(phone, 'guide-mobile');
-  await phone.getByRole('button', { name: 'Khám phá cảnh quan', exact: true }).tap();
-  await phone.getByRole('button', { name: 'U6-K01', exact: true }).tap();
-  await click(phone, 'Đã đọc nguồn · Tiếp tục');
-  await click(phone, 'Both natural and cultural');
-  await click(phone, 'Nối vào Quy tắc chung');
-  await click(phone, 'Nộp nhận định');
-  await click(phone, 'Hoàn tất hướng dẫn H1 và tiếp tục');
-  await phone.locator('#language').click();
-  await heading(phone, 'H2 · A file on folk singing');
+  phone.on('pageerror', error => errors.push(error.message)); phone.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+  await phone.goto(launch.entry); await phone.locator('html[data-heritage-ready="true"]').waitFor();
+  assert.equal(await phone.locator('#feedback-language').isVisible(), true);
+  await phone.getByRole('button', { name: 'Bắt đầu cuộc điều tra có hướng dẫn' }).tap(); await phone.getByRole('button', { name: 'Vào hiện trường' }).tap();
+  await phone.getByRole('button', { name: '◉ Điểm quan sát cảnh quan' }).tap(); await phone.getByRole('button', { name: '+ Thu thập manh mối · U6-K03' }).tap();
+  await phone.getByRole('button', { name: '◉ Kho tư liệu' }).tap(); await phone.getByRole('button', { name: '+ Thu thập manh mối · U6-K01' }).tap();
+  await phone.getByRole('button', { name: 'Both natural and cultural' }).tap(); await phone.getByRole('button', { name: 'Nối U6-K01 vào Quy tắc chung' }).tap();
+  assert.ok(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await shot(phone, 'redesign-mobile-mission');
+  await phone.emulateMedia({ reducedMotion: 'reduce' });
+  assert.equal(await phone.locator('.scene-hotspot').first().evaluate(node => getComputedStyle(node).animationName), 'none');
+  await phone.getByRole('button', { name: 'Kiểm tra nhận định' }).tap(); await heading(phone, 'Nhận định có căn cứ');
   assert.ok(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  console.log('PASS mobile touch H1 and horizontal layout');
-  await mobile.close(); await desktop.close();
-} finally {
-  await browser?.close();
-  await hub.close();
-}
+  assert.deepEqual(errors, []); assert.deepEqual(keyboardErrors, []); await mobile.close(); await desktop.close();
+  console.log('PASS mobile touch mission flow, no horizontal overflow or page errors');
+} finally { await browser?.close(); await hub.close(); }

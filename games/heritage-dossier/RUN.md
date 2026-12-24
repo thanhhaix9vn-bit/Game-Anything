@@ -1,36 +1,47 @@
-# Heritage Dossier — tự học
+# Heritage Dossier — home investigation
 
-Từ thư mục gốc chạy `node gamehub/serve.mjs`, mở URL localhost được in ra và
-chọn Heritage Dossier. Không cần tài khoản hoặc xác nhận giáo viên để chơi.
+From the repository root, run `node gamehub/serve.mjs`, open the localhost URL
+and choose **Heritage Dossier**. No account or teacher confirmation is required
+to play.
 
-Chọn **Bắt đầu có hướng dẫn**. Coachmark nhỏ bám theo control thật trong H1:
-khám phá cảnh, mở thẻ chứng cứ, đọc nguồn, chọn nhận định, nối chứng cứ và nộp.
-Nó chỉ chuyển bước sau hành động tương ứng; không khóa các thao tác game khác.
-**Gợi ý thêm** mở gợi ý sâu hơn. Khi không có thao tác một lúc, nút này đổi
-thành lời mời gợi ý tùy chọn. **Ẩn hướng dẫn** tạm dừng; **Bỏ qua hướng dẫn**
-ghi trạng thái bỏ qua, không ghi hoàn tất. Nút **Guidance** mở lại hướng dẫn.
-Phản hồi dựa trên nhận định người chơi đã nộp và cho phép sửa khi cần.
+The four field missions use different actions:
 
-Trạng thái hướng dẫn được lưu riêng khỏi attempt log bất biến trong session
-storage của tab. Tải lại rồi tiếp tục ở cùng tab sẽ khôi phục bước; không đồng
-bộ giữa tab hoặc thiết bị. Không có bản ghi nghĩa là chưa bắt đầu. Các trạng
-thái đã lưu gồm đang hướng dẫn, tạm dừng, bỏ qua và hoàn tất.
+1. **H1 · Two kinds of value:** search illustrated locations, collect clues,
+   classify a fictional mixed site and connect the general rule.
+2. **H2 · A file on folk singing:** collect and compare the specific singing
+   clue with a broader Unit 6 example, then support the cultural finding.
+3. **H3 · Two ways to involve young people:** build separate online-promotion
+   and student-group lanes with source cards.
+4. **H4 · The arts practice proposal:** arrange two proposal parts, choose a
+   folk-club approach and connect supporting evidence.
 
-**Tiếp tục lượt trước** mở lượt chưa hoàn thành gần nhất trên cùng trình duyệt
-và origin. Lịch sử tại máy cho phép xem các lượt cũ. Chơi lại tạo lượt mới.
-Lượt Classroom cũ chỉ để xem. Trình duyệt có thể xóa hoặc sửa dữ liệu tại máy.
-Điểm do client báo cáo, chưa xác minh mức thành thạo.
+The settings, mission structure and proposal steps are design inferences. Source
+cards are paraphrases from the project knowledge map and show their source ID,
+section and printed/PDF page. Teacher verification remains pending; no claim is
+made that this build has been directly validated against the textbook.
 
-Nút EN/VI đổi ngôn ngữ giao diện và hướng dẫn. Nội dung học và đáp án Unit 6
-giữ tiếng Anh. **Góc kiểm duyệt** dành cho giáo viên rà soát nội dung. Xem
-[hướng dẫn](TEACHER_GUIDE.md).
+**Guidance** is contextual in H1. It follows discovery, collection, finding,
+connection, testing and feedback actions. Hide pauses it, Skip records a skipped
+state, and the header control reopens it. The guide state is separate from the
+attempt event log. Interface locale defaults to Vietnamese and can switch to
+English. The feedback selector can follow the interface or choose Vietnamese or
+English separately. Source content stays in English.
 
-Kiểm thử từ root:
+Attempts use content revision `u6-g1-r2` and rules version `2`. Actions append
+to a local event log and reconstruct runtime state on resume. Leaving a mission
+does not abandon it. Attempts from `u6-g1-r1` remain untouched and are shown as
+read-only history; they are not replayed under the new rules. Browser storage
+can be edited or cleared. Results remain client-reported (`claimed`) and do not
+establish mastery. There is no authenticated publication or cross-device sync.
+
+Run checks from the repository root:
 
 ```text
 node --test games/heritage-dossier/tests/rules.test.mjs games/heritage-dossier/tests/first-guide.test.mjs games/heritage-dossier/tests/contextual-guide.test.mjs games/heritage-dossier/tests/ui-locale.test.mjs
 node games/heritage-dossier/tests/browser.mjs
+$env:G1_SCREENSHOTS='1'; node games/heritage-dossier/tests/browser.mjs
 ```
 
-Kiểm thử trình duyệt dùng Playwright và Chrome đã cài. Đặt `G1_SCREENSHOTS=1`
-để cập nhật ảnh thực tế trong `evidence/`.
+The browser test uses installed Chrome through Playwright and GameHub. Screenshot
+outputs are written to `docs/reports/assets/g1-redesign/` only for the command
+with `G1_SCREENSHOTS=1`.

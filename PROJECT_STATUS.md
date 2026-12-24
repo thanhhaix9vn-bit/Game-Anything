@@ -9,17 +9,26 @@ See the [current architecture](docs/architecture/HOME_LEARNING_ARCHITECTURE.md).
 
 ## Implemented pilot
 
-- G1 Heritage Dossier runs in GameHub with guided H1, four dossiers, local
-  progress, resume, replay, source index and optional local teacher review.
+- G1 Heritage Dossier revision 2 runs in GameHub with four distinct field
+  missions: H1 site survey, H2 clue comparison, H3 two-lane participation plan,
+  and H4 proposal workbench. It retains source index and optional local review.
+- New r2 attempts use append-only local actions and replay only under their
+  recorded revision. r1 history is preserved read-only; result trust is still
+  claimed and mastery remains unassessed.
 - Vietnamese interface and guidance coexist with English Unit 6 content.
-  The interface can switch to English. Content and scoring are unchanged.
-- G1 H1 guidance uses reusable, anchored coachmarks on real scene, evidence,
-  choice, link, submit and feedback controls. Hint depth, pause, skip, reopen,
-  keyboard and touch paths are covered by automated browser checks.
+  Interface and feedback languages can be chosen independently. Source cards,
+  learning choices and answers are not translated when UI language changes.
+- H1 guidance uses reusable anchored coachmarks on discovery, collection,
+  finding, evidence connection, test and feedback controls. Pause, skip, reopen,
+  resume and completion were exercised in browser automation.
 - New attempts use the home mode. Historical Classroom records remain
   read-only. Client results remain claimed and do not establish mastery.
 - Direct textbook validation and real learner usability testing remain pending.
   Local review is not authenticated publication.
+
+See the [G1 complete gameplay redesign report](docs/reports/G1_COMPLETE_GAMEPLAY_REDESIGN_REPORT.md)
+for before/after design, per-mission mechanics, screenshots, compatibility,
+test results and remaining limitations.
 
 ## Foundation and limits
 
