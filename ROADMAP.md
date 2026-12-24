@@ -43,6 +43,11 @@ See the [Phase 0 survey](docs/reports/PHASE_0_CURRENT_REPOSITORY_SURVEY.md), [Un
 
 **Status:** G1 Classroom pilot implemented locally. The complete material-to-game scope remains open.
 
+The [G1 immersive upgrade](docs/reports/UNIT_06_G1_IMMERSIVE_IMPLEMENTATION_REPORT.md)
+adds guided practice, illustrated investigations and evidence linking. Desktop
+and mobile Chrome playthroughs passed. Direct textbook validation and
+classroom usability review remain pending.
+
 - [ ] Define the minimum supported material input.
 - [ ] Build a traceable educational knowledge representation.
 - [ ] Connect the education adapter to the existing game-generation foundation.

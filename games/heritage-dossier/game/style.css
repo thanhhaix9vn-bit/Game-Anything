@@ -54,3 +54,57 @@ footer{font-size:.8rem;color:var(--muted);text-align:center;margin-top:1.4rem}
  .shell{padding:.65rem .65rem 2rem}.choices button{flex-basis:100%}.actions button{flex:1 1 auto}
 }
 @media(prefers-reduced-motion:no-preference){button{transition:background .12s,border-color .12s}}
+
+/* Field archive */
+.header-tools,.guide-top,.mission-tools{display:flex;align-items:center;justify-content:space-between;gap:.7rem}
+.header-tools button,.guide-top button{min-height:36px;font-size:.82rem}
+.header-tools button{background:transparent;color:var(--paper);border-color:#829997}
+.hero-tag,.stamp,.file-status{display:inline-block;font-size:.7rem;font-weight:750;letter-spacing:.1em}
+.hero-art{height:100%;min-height:180px}
+.hero-tag{margin-top:.6rem;border:1px solid #a58a59;color:#f0ce90;border-radius:4px;padding:.25rem .5rem}
+body[data-phase=editing] .hero,body[data-phase=feedback] .hero,body[data-phase=completed] .hero{display:none}
+.dossier-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem;margin:1rem 0}
+.file-tile{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--paper);min-width:0}
+.file-tile .clue-art{width:100%;height:84px;display:block;object-fit:cover;background:#83a695}
+.file-copy{padding:.65rem;display:grid;gap:.2rem}.file-status{color:var(--teal)}
+.field-scene{margin:.7rem 0}
+.scene-stage{position:relative;overflow:hidden;border-radius:12px;border:1px solid #52716b;background:#456b62}
+.scene-art{width:100%;height:auto;aspect-ratio:800/340;display:block}
+.hotspot{position:absolute;transform:translate(-50%,-50%);background:#173b3deb;color:#fff8df;border:1px solid #f1d39b;
+  border-radius:20px;min-height:36px;padding:.3rem .65rem;font-size:clamp(.65rem,1.3vw,.9rem);box-shadow:0 2px 7px #152e3460;white-space:nowrap}
+.hotspot:hover:not(:disabled){background:#245d58;color:white}
+.scene-caption{font-size:.78rem;color:var(--muted);margin:.3rem 0}
+.mission-text{max-width:78ch}.mission-tools{justify-content:flex-start;margin:.7rem 0}
+.layout{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:start}
+.box{background:#f4edde}.box>.eyebrow{color:var(--teal)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(85px,1fr))}
+.evidence-card{padding:0;overflow:hidden;display:grid;gap:.2rem;align-content:start;font-size:.78rem!important;min-width:0}
+.evidence-card .clue-art{width:100%;height:auto;display:block}
+.evidence-card span{padding:.2rem .2rem .4rem}
+.card-detail{border:1px solid var(--line);border-left:4px solid var(--gold);padding:.85rem}
+.card-detail .eyebrow{color:var(--muted);display:block;margin-bottom:.25rem}
+.card-detail b{font-family:Georgia,serif;font-size:1.2rem}
+.drop-slot{border:1px dashed #a59373;border-radius:8px;margin:.6rem 0;background:var(--white)}
+.drop-slot.drag-over{outline:3px solid var(--teal)}
+.stamp{border:2px solid var(--teal);color:var(--teal);border-radius:5px;padding:.3rem .55rem;transform:rotate(-2deg);margin:.25rem 0 .7rem}
+dialog{width:min(560px,calc(100% - 1.5rem));max-height:85vh;overflow:auto;border:1px solid var(--line);border-radius:15px;
+  padding:1.25rem;background:var(--white);color:var(--ink);box-shadow:0 14px 45px #10292d60}
+dialog::backdrop{background:#122d34a8}.guide-top{margin-bottom:.6rem}
+.practice-card{display:grid;gap:.3rem;padding:.3rem!important;flex:1 1 120px!important}
+.practice-card .clue-art{width:100%;max-height:90px}
+.finding-choice{display:flex;align-items:center;gap:.55rem}
+.choice-art{display:flex;flex:none;overflow:hidden;border-radius:4px}
+.choice-art .clue-art{width:38px;height:30px;display:block}
+.teacher-file{border:1px solid var(--line);border-radius:8px;padding:.8rem;margin:.7rem 0}
+.teacher-file>.clue-art{width:74px;float:right;border-radius:5px}
+.teacher-logic{margin:.8rem 0}.teacher-logic summary{font-weight:650}
+[hidden]{display:none!important}
+@media(max-width:680px){
+ .hero-art{height:125px;min-height:0}
+ .dossier-board{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .layout{grid-template-columns:1fr}.header-tools{gap:.3rem}.header-tools .mode{display:none}
+ .scene-stage{display:flex;flex-wrap:wrap;gap:.3rem;padding-bottom:.35rem}
+ .scene-art{flex:0 0 100%}.hotspot{position:static;transform:none;min-height:44px;padding:.3rem .5rem;
+   font-size:.8rem;white-space:normal;flex:1;margin:0 .3rem}
+ .mission-tools{flex-wrap:wrap}.choices .practice-card{flex-basis:100%!important}
+}

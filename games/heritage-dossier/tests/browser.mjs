@@ -21,9 +21,21 @@ try {
   const frame = page.frameLocator('iframe');
   await frame.locator('html[data-heritage-ready="true"]').waitFor();
   await frame.getByRole('button', { name: 'Teacher preview · Xem thử' }).click();
+  await frame.getByRole('heading', { name: 'How to play' }).waitFor();
+  await frame.getByRole('button', { name: 'Travel ticket' }).click();
+  await frame.getByRole('button', { name: 'Link selected evidence' }).click();
+  await frame.getByText('The ticket does not show the archive. Try the drawing.').waitFor();
+  await frame.getByRole('button', { name: 'Drawing of the archive' }).click();
+  await frame.getByRole('button', { name: 'Link selected evidence' }).click();
+  await frame.getByRole('button', { name: 'Submit practice and finish' }).click();
   await frame.getByRole('button', { name: 'Begin investigation' }).click();
+  await frame.getByRole('button', { name: 'Need a hint?' }).click();
+  await frame.getByText('Check both the landscape and the temple.').waitFor();
+  await frame.getByRole('button', { name: 'Hide hint' }).click();
+  await frame.getByRole('button', { name: 'Inspect Landscape' }).click();
   await frame.getByRole('button', { name: 'U6-K01', exact: true }).click();
-  await frame.getByRole('button', { name: 'Link to General rule' }).click();
+  await frame.locator('[data-action="inspect-U6-K01"]').dragTo(frame.locator('.drop-slot').first());
+  await frame.locator('.drop-slot').getByText('U6-K01').waitFor();
   await frame.getByRole('button', { name: 'Natural', exact: true }).click();
   await frame.getByRole('button', { name: 'Submit finding' }).click();
   await frame.getByRole('heading', { name: 'Review your finding' }).waitFor();
@@ -31,7 +43,8 @@ try {
   await frame.getByRole('button', { name: 'Both natural and cultural' }).click();
   await frame.getByRole('button', { name: 'Submit finding' }).click();
   await frame.getByRole('button', { name: 'Continue' }).click();
-  async function solve(f, cards, choice, slots) {
+  async function solve(f, cards, choice, slots, markers) {
+    for (const marker of markers) await f.getByRole('button', { name: 'Inspect ' + marker }).click();
     for (const [id, slot] of cards.map((id, i) => [id, slots[i]])) {
       await f.getByRole('button', { name: new RegExp('^(✓ )?' + id + '$') }).click();
       await f.getByRole('button', { name: 'Link to ' + slot }).click();
@@ -40,9 +53,9 @@ try {
     await f.getByRole('button', { name: 'Submit finding' }).click();
     await f.getByRole('button', { name: 'Continue' }).click();
   }
-  await solve(frame, ['U6-K06'], 'Cultural', ['Example of cultural value']);
-  await solve(frame, ['U6-R03', 'U6-R05'], 'Online activity and student group', ['Online activity', 'Student group']);
-  await solve(frame, ['U6-R08'], 'Folk club', ['Supporting card']);
+  await solve(frame, ['U6-K06'], 'Cultural', ['Example of cultural value'], ['Performance', 'Community']);
+  await solve(frame, ['U6-R03', 'U6-R05'], 'Online activity and student group', ['Online activity', 'Student group'], ['Online activity', 'Student group']);
+  await solve(frame, ['U6-R08'], 'Folk club', ['Supporting card'], ['Arts experience', 'Learning together']);
   await frame.getByRole('heading', { name: 'Investigation report' }).waitFor();
   await frame.getByText('First-pass score 75 / 100.', { exact: false }).waitFor();
   await frame.getByRole('button', { name: 'Show copyable report' }).click();
@@ -55,7 +68,13 @@ try {
   // Direct entry exercises the same game origin and allows full-page visual evidence.
   const visual = await desktop.newPage();
   await visual.goto(launch.entry);
+  if (process.env.G1_SCREENSHOTS === '1') {
+    const dir = fileURLToPath(new URL('../evidence/', import.meta.url));
+    await mkdir(dir, { recursive: true });
+    await visual.screenshot({ path: dir + '/briefing.png', fullPage: true });
+  }
   await visual.getByRole('button', { name: 'Teacher preview · Xem thử' }).click();
+  await visual.getByRole('button', { name: 'Close', exact: true }).click();
   await visual.getByRole('button', { name: 'Begin investigation' }).click();
   await visual.getByRole('button', { name: 'U6-K01', exact: true }).click();
   await visual.getByRole('button', { name: 'Link to General rule' }).click();
@@ -87,12 +106,31 @@ try {
   await visual.getByRole('button', { name: 'Remove local confirmation' }).click();
   await visual.getByRole('button', { name: 'Natural', exact: true }).click();
   await visual.getByText('Local confirmation removed. Start a teacher preview.').waitFor();
+  await visual.getByRole('button', { name: 'How to play' }).click();
+  await visual.getByRole('button', { name: 'Close', exact: true }).press('Enter');
+  await visual.getByRole('heading', { name: 'How to play' }).waitFor({ state: 'hidden' });
+  await visual.getByText('Preview all dossiers and answer logic').click();
+  assert.equal(await visual.locator('.teacher-file').count(), 4);
   console.log('PASS local review gate, resume and removal');
+
+  const noStore = await desktop.newPage();
+  await noStore.addInitScript(() => {
+    Storage.prototype.setItem = () => { throw new DOMException('Blocked', 'SecurityError'); };
+  });
+  await noStore.goto(launch.entry);
+  await noStore.getByRole('button', { name: 'Teacher preview · Xem thử' }).click();
+  await noStore.getByRole('button', { name: 'Close', exact: true }).click();
+  await noStore.getByText('Storage unavailable.', { exact: false }).waitFor();
+  await noStore.getByRole('button', { name: 'Begin investigation' }).click();
+  await noStore.getByRole('heading', { name: 'H1 · Two kinds of value' }).waitFor();
+  await noStore.close();
+  console.log('PASS keyboard help, teacher answer preview and memory-only fallback');
 
   const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const phone = await mobile.newPage();
   await phone.goto(launch.entry);
   await phone.getByRole('button', { name: 'Teacher preview · Xem thử' }).click();
+  await phone.getByRole('button', { name: 'Close', exact: true }).click();
   await phone.getByRole('button', { name: 'Begin investigation' }).click();
   await phone.getByRole('button', { name: 'U6-K01', exact: true }).click();
   await phone.getByRole('button', { name: 'Link to General rule' }).click();

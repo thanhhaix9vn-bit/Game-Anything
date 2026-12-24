@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#77b9b0"/><stop offset="1" stop-color="#f5d79a"/></linearGradient>
+    <linearGradient id="water" x2="0" y2="1"><stop stop-color="#5c9f97"/><stop offset="1" stop-color="#245c64"/></linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#f6dfad" stroke-opacity=".18"/></pattern>
+    <g id="hill"><path d="M0 128 36 61 65 41 86 54 113 17 142 9 166 34 194 26 225 70 260 128Z" fill="#436e66"/><path d="m36 61 29-20 21 13 27-37 29-8-22 37-24 14-20-8-24 30Z" fill="#63877a"/></g>
+    <g id="tree"><path d="M0 0v32" stroke="#574d3c" stroke-width="5"/><path d="M-19 9Q-30-9-13-19Q-8-34 5-26Q24-28 23-10Q33 7 13 12Z" fill="#376c55"/><path d="M-15-9Q-5-22 8-19" fill="none" stroke="#71926b" stroke-width="4"/></g>
+    <g id="temple"><path d="M-64 0h128v-60H-64Z" fill="#d1a76d" stroke="#634b39" stroke-width="3"/><path d="M-76-58Q-48-59-36-78H36Q48-59 76-58L61-48H-61Z" fill="#80523f" stroke="#503f35" stroke-width="3"/><path d="M-48-77q23-3 31-19h34q8 16 31 19l-8 6h-80Z" fill="#9e6345" stroke="#503f35" stroke-width="3"/><path d="M-46 0v-41m25 41v-41m42 41v-41m25 41v-41" stroke="#86543b" stroke-width="7"/><path d="M-12 0v-34q12-15 24 0V0" fill="#594639"/></g>
+    <g id="person"><circle cy="-24" r="9" fill="#d6a574" stroke="#624e40" stroke-width="2"/><path d="M-13 11v-15q13-13 26 0v15Z" fill="#a75f45" stroke="#634b3c" stroke-width="2"/></g>
+    <g id="note"><path d="M-9 8v-32l23-5v27" fill="none" stroke="#f4d295" stroke-width="5"/><ellipse cx="-15" cy="9" rx="9" ry="6" fill="#f4d295"/><ellipse cx="8" cy="0" rx="9" ry="6" fill="#f4d295"/></g>
+    <g id="phone"><rect x="-34" y="-58" width="68" height="116" rx="10" fill="#344e50" stroke="#e9c98e" stroke-width="4"/><rect x="-26" y="-44" width="52" height="79" rx="3" fill="#81b3a7"/><path d="m-24 23 18-24 13 13 17-20v39h-48Z" fill="#4e786b"/><circle cy="46" r="4" fill="#dfbc7c"/></g>
+    <symbol id="clue-land" viewBox="0 0 100 70"><path d="M0 0h100v70H0z" fill="#9ac7bb"/><circle cx="79" cy="15" r="8" fill="#f3d69a"/><path d="M0 49 22 18 42 37 65 10 100 50v20H0Z" fill="#4e7969"/><path d="M0 54q33-14 58 0t42-3v19H0Z" fill="#367674"/></symbol>
+    <symbol id="clue-building" viewBox="0 0 100 70"><path d="M0 0h100v70H0z" fill="#a6b9a2"/><use href="#temple" transform="translate(50 62) scale(.52)"/></symbol>
+    <symbol id="clue-music" viewBox="0 0 100 70"><path d="M0 0h100v70H0z" fill="#688d80"/><use href="#note" transform="translate(49 37) scale(1.1)"/></symbol>
+    <symbol id="clue-online" viewBox="0 0 100 70"><path d="M0 0h100v70H0z" fill="#789c91"/><use href="#phone" transform="translate(50 35) scale(.48)"/></symbol>
+    <symbol id="clue-group" viewBox="0 0 100 70"><path d="M0 0h100v70H0z" fill="#b69a74"/><use href="#person" transform="translate(22 46)"/><use href="#person" transform="translate(50 40)"/><use href="#person" transform="translate(78 46)"/></symbol>
+    <symbol id="clue-art" viewBox="0 0 100 70"><path d="M0 0h100v70H0z" fill="#789486"/><path d="M12 10h49v42H12z" fill="#e5c78f" stroke="#694d37" stroke-width="3"/><path d="m17 45 15-23 10 14 12-16 5 25Z" fill="#58816d"/><use href="#note" transform="translate(78 43) scale(.65)"/></symbol>
+    <symbol id="clue-mixed" viewBox="0 0 100 70"><path d="M0 0h100v70H0z" fill="#9ac7bb"/><path d="M0 49 25 12 48 39 68 17 100 50v20H0Z" fill="#4e7969"/><use href="#temple" transform="translate(70 65) scale(.35)"/></symbol>
+    <symbol id="h1" viewBox="0 0 800 340">
+      <path fill="url(#sky)" d="M0 0h800v340H0z"/><circle cx="659" cy="55" r="30" fill="#f9dfaa"/>
+      <use href="#hill" x="0" y="45"/><use href="#hill" x="212" y="27"/><use href="#hill" x="515" y="48"/>
+      <path d="M0 168q170-23 340 8t460-9v173H0Z" fill="url(#water)"/>
+      <path d="M0 194q116-42 235-28l111 23-50 18-164 15L0 264Z" fill="#78816a"/>
+      <use href="#temple" transform="translate(179 177) scale(.9)"/><use href="#tree" transform="translate(45 151)"/><use href="#tree" transform="translate(295 158) scale(.8)"/>
+      <path d="m421 251 115 1-19 13h-78Z" fill="#925e42" stroke="#513e35" stroke-width="3"/><path d="m460 248 12-17m18 17 12-17" stroke="#dfb784" stroke-width="4"/>
+      <path d="m34 293 108-3m200 25 100-4m121-102 86-2m-58 92 129-5" stroke="#a1c6b2" stroke-width="3" opacity=".65"/>
+      <path fill="url(#grid)" d="M0 0h800v340H0z"/>
+    </symbol>
+    <symbol id="h2" viewBox="0 0 800 340">
+      <path d="M0 0h800v340H0z" fill="#5b8175"/><path d="M0 235h800v105H0z" fill="#936d51"/>
+      <path d="M0 63 400 0 800 63v24H0Z" fill="#684c3c"/><path d="M0 89h800" stroke="#b18a61" stroke-width="12"/>
+      <path d="M54 92v151m692-151v151" stroke="#76543e" stroke-width="15"/>
+      <path d="M165 104h470v115H165z" fill="#78998a" stroke="#bca278" stroke-width="8"/>
+      <use href="#person" transform="translate(310 205) scale(2.3)"/><use href="#person" transform="translate(468 211) scale(2.3)"/>
+      <path d="m377 218 96-40 12 16-95 41Z" fill="#c59353" stroke="#584739" stroke-width="4"/><ellipse cx="379" cy="228" rx="25" ry="15" fill="#d1a35d" stroke="#584739" stroke-width="4"/>
+      <use href="#note" transform="translate(545 137)"/><use href="#person" transform="translate(101 286) scale(1.6)"/><use href="#person" transform="translate(690 286) scale(1.6)"/>
+      <path fill="url(#grid)" d="M0 0h800v340H0z"/>
+    </symbol>
+    <symbol id="h3" viewBox="0 0 800 340">
+      <path d="M0 0h800v340H0z" fill="#638f85"/><path d="M0 250h800v90H0z" fill="#9e7b5b"/>
+      <path d="M400 20v280" stroke="#d4bb87" stroke-width="2" stroke-dasharray="7 8"/>
+      <rect x="77" y="36" width="237" height="230" rx="18" fill="#426d67" stroke="#b8a37c" stroke-width="3"/>
+      <use href="#phone" transform="translate(195 151) scale(1.6)"/>
+      <path d="M468 236h270l-24 35H489Z" fill="#76533e" stroke="#553e32" stroke-width="3"/>
+      <use href="#person" transform="translate(505 205) scale(1.8)"/><use href="#person" transform="translate(595 189) scale(1.8)"/><use href="#person" transform="translate(687 205) scale(1.8)"/>
+      <path d="M547 229h85l-15 13h-78Z" fill="#f1d7a4"/>
+      <path fill="url(#grid)" d="M0 0h800v340H0z"/>
+    </symbol>
+    <symbol id="h4" viewBox="0 0 800 340">
+      <path d="M0 0h800v340H0z" fill="#658c81"/><path d="M0 238h800v102H0z" fill="#a27e5b"/>
+      <path d="M85 45h275v169H85z" fill="#d6b680" stroke="#76563f" stroke-width="7"/>
+      <path d="m115 174 48-69 38 45 38-55 86 79Z" fill="#658c78"/><circle cx="286" cy="89" r="15" fill="#e7cc8d"/>
+      <use href="#person" transform="translate(485 210) scale(2.4)"/><use href="#person" transform="translate(662 213) scale(2.4)"/>
+      <path d="m516 224 85-66 13 15-83 70Z" fill="#c29352" stroke="#624832" stroke-width="4"/>
+      <ellipse cx="517" cy="231" rx="27" ry="20" fill="#d5a563" stroke="#624832" stroke-width="4"/>
+      <path d="m190 254 106 9-14 30-108-11Z" fill="#ead3a4" stroke="#715640" stroke-width="3"/>
+      <path fill="url(#grid)" d="M0 0h800v340H0z"/>
+    </symbol>
+  </defs>
+</svg>

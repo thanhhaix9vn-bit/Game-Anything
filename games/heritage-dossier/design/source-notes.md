@@ -12,3 +12,12 @@ teacher confirmation. Scenario framing, scoring, hints and accepted links are ga
 interpretations. No textbook pages, images, audio or verbatim passages are bundled.
 K02 and K04 are reference context and are not scored. Vocabulary IDs V01–V13 remain
 reference links to the project map and are not separately assessed by this game.
+
+## Artwork
+
+`game/archive.svg` and `game/field-scenes.svg` are original SVG artwork created
+for this project and distributed under the package MIT license in `LICENSE`.
+The latter contains fictional scenes and schematic clue and choice icons. They
+are interaction aids, not photographs or evidence of real sites. No external
+image assets or textbook illustrations are used. The briefing, desktop and
+mobile screenshots in `evidence/` capture the running game.

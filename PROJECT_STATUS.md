@@ -129,6 +129,19 @@ Selected Node tests returned 10 passed and 5 failed on the Windows environment. 
 - Local teacher confirmation is required for Classroom play. Direct source verification and authenticated publication remain pending. Results are client-reported.
 - G2, G3, Adventure and the complete material-to-game workflow remain unimplemented. D-007 through D-011 retain their existing statuses. Phase 0 remains open.
 
+### G1 immersive investigation upgrade
+
+- Added illustrated dossier scenes, interactive practice, evidence drag-and-drop
+  with button alternatives, contextual hints and teacher answer previews.
+- The [upgrade report](docs/reports/UNIT_06_G1_IMMERSIVE_IMPLEMENTATION_REPORT.md)
+  records 13/13 G1 tests, successful Chrome desktop/mobile playthroughs and
+  4/4 focused GameHub tests. The wider GameHub suite returned 9/19 on Windows
+  with missing zip, symlink permissions and managed Chromium among the failures.
+- Content and first-pass scoring remain unchanged. Direct teacher validation is
+  pending, results remain client-reported and local confirmation is unauthenticated.
+- Next, obtain teacher source review and classroom usability feedback. No public
+  deployment, G2, G3 or Adventure implementation has started.
+
 ## Reporting rule
 
 Every implementation task must update this file with:
