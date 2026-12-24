@@ -19,7 +19,8 @@ This roadmap is a staged planning baseline, not authorization to implement every
 - [x] Implement and test the independent Unit 6 mapping spike with synthetic data.
 - [x] Investigate Windows rule-source failures and document safe remediation options.
 - [x] Draft the [Unit 6 Game Package design](docs/reports/UNIT_06_GAME_PACKAGE_DESIGN.md) for owner review.
-- [ ] Review Unit 6 game scope, scoring, source coverage and template adaptation before implementation.
+- [x] Document the Unit 6 design review and [G1 specification](docs/reports/UNIT_06_G1_IMPLEMENTATION_SPEC.md).
+- [ ] Obtain owner and teacher review of G1 scope, scoring, source coverage and integration options before implementation.
 - [ ] Follow up on Windows test environment issues.
 - [ ] Decide initial document formats and local/cloud processing boundaries.
 - [ ] Decide AI provider configuration, credential handling, privacy and cost controls.
@@ -27,7 +28,7 @@ This roadmap is a staged planning baseline, not authorization to implement every
 
 **Exit criteria:** A technically grounded MVP specification with verified integration points, architecture, data model, risks and testable acceptance criteria is approved by the project owner.
 
-See the [Phase 0 survey](docs/reports/PHASE_0_CURRENT_REPOSITORY_SURVEY.md), [Unit 6 schema spike](docs/reports/SPIKE_U6_KNOWLEDGE_SCHEMA.md), [mapping implementation](docs/reports/UNIT_06_MAPPING_SPIKE_IMPLEMENTATION.md), [Windows investigation](docs/reports/WINDOWS_RULE_SOURCES_INVESTIGATION.md) and [game package design](docs/reports/UNIT_06_GAME_PACKAGE_DESIGN.md). Next proposed work is owner review of the design and mapping boundary, plus a separate safe core fix for path handling. D-007 and D-008 remain unconfirmed. Phase 1 has not started.
+See the [Phase 0 survey](docs/reports/PHASE_0_CURRENT_REPOSITORY_SURVEY.md), [Unit 6 schema spike](docs/reports/SPIKE_U6_KNOWLEDGE_SCHEMA.md), [mapping implementation](docs/reports/UNIT_06_MAPPING_SPIKE_IMPLEMENTATION.md), [Windows investigation](docs/reports/WINDOWS_RULE_SOURCES_INVESTIGATION.md), [game package design](docs/reports/UNIT_06_GAME_PACKAGE_DESIGN.md) and [G1 specification](docs/reports/UNIT_06_G1_IMPLEMENTATION_SPEC.md). Next proposed work is owner and teacher review of G1, plus a separate safe core fix for path handling. D-007 and D-008 remain unconfirmed. Phase 1 has not started.
 
 ## Phase 1 — Minimal material-to-game workflow
 

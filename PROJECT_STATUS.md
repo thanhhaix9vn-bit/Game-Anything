@@ -48,6 +48,7 @@ Selected Node tests returned 10 passed and 5 failed on the Windows environment. 
 - The independent [mapping spike](docs/reports/UNIT_06_MAPPING_SPIKE_IMPLEMENTATION.md) now uses synthetic fixtures and Node tests. It does not generate games or verify textbook content.
 - The [Windows investigation](docs/reports/WINDOWS_RULE_SOURCES_INVESTIGATION.md) identifies a path-casing mismatch in the tested sandbox and symlink permission failures.
 - The [Unit 6 game package design](docs/reports/UNIT_06_GAME_PACKAGE_DESIGN.md) proposes three complementary games, a knowledge coverage matrix and an incremental integration plan. Owner review is pending.
+- The design review and [G1 implementation specification](docs/reports/UNIT_06_G1_IMPLEMENTATION_SPEC.md) define four proposed cases, accepted evidence, scoring and test scenarios. Teacher and owner approval remain pending.
 - D-007 and D-008 remain open or proposed as recorded in `DECISIONS.md`.
 - No MVP implementation has started.
 - The local Codex worktree must be checked before further implementation work.
@@ -77,6 +78,12 @@ Selected Node tests returned 10 passed and 5 failed on the Windows environment. 
 - Documented proposed evidence, planning, and navigation/writing games with scoring, review gates and reuse boundaries.
 - Template logic checks returned 25 passed and 1 failed due to symlink EPERM in the Windows sandbox. No game was built or published.
 - Next, review the design and source coverage with the owner and teacher before any implementation. D-007 and D-008 remain open or proposed, and Phase 0 remains open.
+
+### Unit 6 design review and G1 specification
+
+- Revised G1 evidence coverage, clarified alternative G2 plans and the G3 writing rubric, and mapped all ten learning outcomes.
+- Documented G1 states, proposed content, scoring, storage, edge cases and acceptance tests. No game code or integration architecture was selected.
+- Next, obtain owner and teacher review of the specification and resolve D-008 before implementation. D-007 remains open. Phase 0 remains open.
 
 ## Reporting rule
 

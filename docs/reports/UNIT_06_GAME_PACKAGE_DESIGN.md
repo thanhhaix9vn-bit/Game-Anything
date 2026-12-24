@@ -70,11 +70,13 @@ Khoảng ID gồm cả hai đầu theo [§2 của bản đồ](../learning-mater
 
 | ID Unit 6 | G1 | G2 | G3 | Ghi chú |
 |---|---|---|---|---|
-| U6-K01–K06 | Chính | Hỗ trợ | — | K02 theo sách; không cập nhật UNESCO |
+| U6-K01, U6-K05, U6-K06 | Chính | Hỗ trợ | — | G1 dùng tiêu chí và ví dụ; xem đặc tả |
+| U6-K02–K04 | Hỗ trợ | Hỗ trợ | — | Ví dụ theo sách, không chấm trực tiếp; không cập nhật UNESCO |
 | U6-V01–V05 | Hỗ trợ | — | Hỗ trợ | Phân biệt historical và historic |
 | U6-V06–V13 | Hỗ trợ | Hỗ trợ | — | Dùng trong thẻ và hội thoại theo ngữ cảnh |
 | U6-R01–R03 | Chính | Chính | — | Chiến dịch và đoạn A |
-| U6-R04–R06 | Chính | Chính | — | Nhóm học sinh và đoạn B |
+| U6-R04–R05 | Chính | Chính | — | Nhóm học sinh và đoạn B |
+| U6-R06 | Hỗ trợ | Chính | — | G1 đọc thêm về sự tham gia, không đủ riêng để chứng minh lập nhóm |
 | U6-R07–R08 | Chính | Chính | — | Câu lạc bộ và đoạn C |
 | U6-S01–S04 | — | Chính | — | Chọn và giải thích phương pháp |
 | U6-S05 | — | Chính | Hỗ trợ | Đối thoại viết; nói thực tế cần giáo viên đánh giá |
@@ -157,3 +159,49 @@ UnitRevision ── KnowledgeRevision + EvidenceLink
 - `node --test modes/guided/templates/branching-story/template.test.mjs modes/guided/templates/investigation/rules.test.mjs modes/guided/templates/logic-puzzle/rules.test.mjs` trả mã 1, 25 đạt và 1 thất bại trên 26. Test Logic Puzzle tạo symlink bị Windows/sandbox từ chối EPERM. Các test template này kiểm tra game gốc, chưa kiểm tra thiết kế đề xuất.
 - Kiểm tra bằng PowerShell 37 liên kết tương đối trong ba tài liệu, 0 đích thiếu. Kiểm tra bằng Node đối chiếu khoảng ID trong ma trận với bản đồ, 56 ID được liệt kê, 0 thiếu và 0 lạ. Các ID đánh dấu không dùng vẫn được tính là đã liệt kê.
 - `git diff --check` không báo lỗi. Kiểm tra lại bằng `git diff --cached --check` sau khi stage báo cáo vì thư mục docs bị Git ignore mặc định. Chưa chạy browser hay build game.
+
+## 10. Phản biện và điều chỉnh thiết kế
+
+### G1
+
+Giữ bốn hồ sơ và 100 điểm. [Đặc tả G1](UNIT_06_G1_IMPLEMENTATION_SPEC.md) xác định tập đáp án, bằng chứng và điểm lần đầu. H3 đối chiếu A/B, H4 dùng C. R06 chỉ hỗ trợ lý do tham gia. Các ví dụ chưa được đối chiếu trực tiếp với PDF hoặc duyệt bởi giáo viên. Lựa chọn tích hợp vẫn chờ D-008.
+
+### G2
+
+Mỗi tình huống cần hai phần rõ ràng. Vấn đề và phương pháp liên hệ W/R/S theo bản đồ. Chi phí, điểm tác động và phản ứng nhân vật là mô phỏng do thiết kế, cần nhãn riêng. Ví dụ chiến dịch và nhóm học sinh có thể cùng phù hợp với thiếu hiểu biết văn hóa nếu nêu đúng đối tượng và lý do. Không coi điểm tác động mô phỏng là hiệu quả đã chứng minh ngoài đời.
+
+Giữ thang 100 của §3. Mỗi chẩn đoán 15 điểm khi phân biệt đúng vấn đề trong tình huống, mỗi liên kết 15 khi nguồn hỗ trợ lý do. Kế hoạch được 10 khi giải thích được mối liên hệ giữa vấn đề, đối tượng và biện pháp. Ngân sách 15 khi tổng chi phí không vượt giới hạn đã công bố. Tham vấn 15 khi có phản hồi của nhóm liên quan và kế hoạch ghi cách xử lý phản hồi đó. Giáo viên duyệt các điều kiện và nhiều tổ hợp hợp lệ. Phương án mới chưa có trong tập được chuyển sang giáo viên xem xét, chưa bị kết luận sai chỉ vì khác mẫu. Hệ thống phản hồi điều kiện thiếu và cho sửa; không đặt một chiến lược tối ưu duy nhất.
+
+### G3
+
+Bản đồ hư cấu phù hợp để luyện hỏi đường, di chuyển và mô tả tương đối theo U6-C01–C04 khi có hướng bắc, điểm mốc và đường nối rõ. Tạo sơ đồ và tên địa điểm mới. Địa danh trong sách chỉ dùng như tham chiếu văn bản ngắn khi cần, có nhãn theo sách. Không sao chép hình, tọa độ hay bố cục bản đồ SGK. Chấp nhận mọi đường hợp lệ đến đúng đích theo hướng dẫn, trừ khi yêu cầu nói rõ cần đường ngắn nhất và quy tắc tính đã công bố.
+
+Rubric phần viết giữ bốn tiêu chí, mỗi tiêu chí 0–2. Giáo viên chấm và ghi nhận xét, cho nộp lại.
+
+| Tiêu chí | 0 | 1 | 2 |
+|---|---|---|---|
+| Vấn đề và giải pháp | Thiếu hoặc không liên quan | Có cả hai nhưng liên hệ còn yếu | Vấn đề và giải pháp liên hệ rõ theo nguồn |
+| Dẫn nguồn | Thiếu hoặc sai nguồn | Có ID nhưng chưa hỗ trợ đủ | ID và ý được dẫn phù hợp |
+| Diễn đạt | Khó hiểu hoặc thiếu ý chính | Hiểu được một phần, cần sửa | Tờ giới thiệu rõ và có trình tự |
+| Tiếng Anh | Lỗi làm cản trở ý nghĩa | Có lỗi nhưng hiểu được | Ngôn ngữ phù hợp mục đích và rõ nghĩa |
+
+Tổng rubric nhân 5 thành tối đa 40. Chờ chấm thì chưa có tổng cuối. Đạt mục tiêu khi hoàn thành ba đích, rubric từ 6/8 và không còn phát biểu thiếu căn cứ theo giáo viên. Ngôn ngữ nói và phát âm cần đánh giá riêng.
+
+### Đối chiếu mục tiêu học tập Unit 6
+
+Theo [bản đồ §3](../learning-materials/grade-11/unit-06-preserving-our-heritage/knowledge-map.md#3-consolidated-learning-outcomes), đánh giá trực tiếp chỉ áp dụng cho phần có bằng chứng quan sát được trong game.
+
+| Mục tiêu | Trực tiếp | Hỗ trợ | Phần chưa bao phủ và hoạt động giáo viên |
+|---|---|---|---|
+| 1. Ngữ điệu lên/xuống | — | — | Chưa đo; giáo viên tổ chức nghe và nói theo câu, danh sách |
+| 2. Từ và cụm từ di sản | — | G1 thẻ, G2 hội thoại, G3 bản viết | Giáo viên kiểm tra dùng từ trong câu mới |
+| 3. Mệnh đề nguyên mẫu có to | — | G2, G3 qua ngữ cảnh | Giáo viên yêu cầu tạo câu và nhận xét riêng |
+| 4. Đọc ý chính và chi tiết | G1 nối ý với đoạn | G2 dùng bằng chứng | Giáo viên bổ sung bài đọc độc lập nếu cần |
+| 5. Thảo luận bảo tồn, duy trì hội thoại | G2 đánh giá lựa chọn hội thoại viết | G1 đọc ý, G3 dùng lời thoại | Nói thực tế chưa đo; tổ chức thảo luận cặp |
+| 6. Nghe bài nói về Tràng An | — | — | Chưa bao phủ do thiếu audio; dùng nguồn chính thức khi có |
+| 7. Viết leaflet | G3 qua rubric giáo viên | G2 lập kế hoạch | Bổ sung bản viết về Tràng An theo đề sách nếu cần |
+| 8. Hỏi và chỉ đường | G3 trên bản đồ hư cấu | — | Giáo viên tổ chức trao đổi nói để đo khả năng nói |
+| 9. Tìm hiểu sáng kiến bảo tồn | — | G2 ví dụ theo sách | Giáo viên cho so sánh các ví dụ văn hóa, kiểm tra riêng |
+| 10. Đề xuất và trình bày kế hoạch nhóm | G2 kế hoạch cá nhân | G1 bằng chứng, G3 bản viết | Trình bày và phối hợp nhóm cần hoạt động giáo viên |
+
+Ma trận mục tiêu ghi phạm vi dự kiến, chưa chứng minh hiệu quả học tập. Sau phản biện cần xác nhận nội dung và tiêu chí với giáo viên trước khi lập trình.
