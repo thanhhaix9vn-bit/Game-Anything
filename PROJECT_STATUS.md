@@ -52,7 +52,7 @@ Selected Node tests returned 10 passed and 5 failed on the Windows environment. 
 - The [Learning Campaign architecture review](docs/reports/LEARNING_CAMPAIGN_ARCHITECTURE_REVIEW.md) proposes shared knowledge and progress contracts for independent Classroom activities and an optional Adventure journey. The owner approved this direction in D-010.
 - The [data contract](docs/architecture/LEARNING_CAMPAIGN_DATA_CONTRACT.md) and [Classroom boundary](docs/architecture/CLASSROOM_MODE_INTEGRATION.md) specify versioned entities, a synthetic schema fixture and Unit 6 compatibility. These are documentation contracts, not a runtime implementation.
 - D-007 and D-008 remain open or proposed as recorded in `DECISIONS.md`.
-- No MVP implementation has started.
+- The G1 Classroom pilot is playable locally. The broader MVP workflow remains unimplemented.
 - The local Codex worktree must be checked before further implementation work.
 
 ## Next required work
@@ -121,6 +121,13 @@ Selected Node tests returned 10 passed and 5 failed on the Windows environment. 
 - Node v2 tests passed 32/32, v1 spike 21/21 and Unit 6 mapping 16/16. Independent PowerShell schema checks and limits are recorded in the report.
 - No application integration or production storage, authorization or verifier was implemented. D-007 Open, D-008 Proposed, D-009 Deferred and D-010 Confirmed remain unchanged. Phase 0 remains open.
 - Next, request owner review of the experiment and unresolved policies before any runtime integration.
+
+### Unit 6 G1 — Heritage Dossier
+
+- Added the standalone [G1 game](games/heritage-dossier/RUN.md) and local GameHub catalog entry. The game uses the upstream kernel and four source-linked dossiers.
+- [Implementation report](docs/reports/UNIT_06_G1_IMPLEMENTATION_REPORT.md) records 13 passing rule tests, successful desktop/mobile Chrome playthroughs and the broader GameHub regression limitations.
+- Local teacher confirmation is required for Classroom play. Direct source verification and authenticated publication remain pending. Results are client-reported.
+- G2, G3, Adventure and the complete material-to-game workflow remain unimplemented. D-007 through D-011 retain their existing statuses. Phase 0 remains open.
 
 ## Reporting rule
 

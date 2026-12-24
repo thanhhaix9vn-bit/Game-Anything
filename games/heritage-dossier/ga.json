@@ -1,0 +1,18 @@
+{
+  "id": "heritage-dossier",
+  "title": "Heritage Dossier",
+  "tagline": "Inspect heritage evidence and build four supported findings.",
+  "domain": "Grade 11 English · Unit 6",
+  "genre": "Evidence investigation",
+  "knowledgeGoal": "Classify heritage values and match reading ideas to supporting evidence.",
+  "entry": "game/index.html",
+  "engine": "plain",
+  "version": "1.0.0",
+  "license": { "code": "MIT", "file": "LICENSE" },
+  "playerModes": ["single"],
+  "minutes": 15,
+  "viewport": { "width": 1280, "height": 800 },
+  "platforms": ["desktop", "phone"],
+  "orientation": "any",
+  "i18n": { "locales": ["en"], "default": "en", "dir": "game/i18n" }
+}

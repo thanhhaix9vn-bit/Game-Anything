@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "learningClaim": "Practise classifying heritage evidence and connecting reading ideas to supporting details.",
+  "ruleSources": [
+    {
+      "id": "unit-06-knowledge-map",
+      "publisher": "AI Learning Game Studio project knowledge map",
+      "file": "design/source-notes.md",
+      "version": "u6-g1-r1",
+      "summary": "Bibliographic and location references for the Unit 6 map. Interpretations and game rules require teacher review.",
+      "scope": "public"
+    }
+  ]
+}

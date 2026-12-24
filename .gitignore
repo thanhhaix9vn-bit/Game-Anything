@@ -55,6 +55,7 @@ __pycache__/
 !/docs/reports/
 /docs/reports/*
 !/docs/reports/LEARNING_CAMPAIGN_ARCHITECTURE_REVIEW.md
+!/docs/reports/UNIT_06_G1_IMPLEMENTATION_REPORT.md
 
 /eval/agents/data/
 /eval/agents/snapshots/

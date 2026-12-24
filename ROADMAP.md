@@ -41,12 +41,13 @@ See the [Phase 0 survey](docs/reports/PHASE_0_CURRENT_REPOSITORY_SURVEY.md), [Un
 
 ## Phase 1 — Minimal material-to-game workflow
 
-**Status:** Planned; scope not yet frozen.
+**Status:** G1 Classroom pilot implemented locally. The complete material-to-game scope remains open.
 
 - [ ] Define the minimum supported material input.
 - [ ] Build a traceable educational knowledge representation.
 - [ ] Connect the education adapter to the existing game-generation foundation.
 - [ ] Generate one playable educational game using a selected template.
+- [x] Build and test the standalone [Unit 6 G1 Classroom pilot](docs/reports/UNIT_06_G1_IMPLEMENTATION_REPORT.md) in GameHub.
 - [ ] Provide a teacher review and approval step.
 - [ ] Demonstrate the complete workflow with the Unit 6 pilot.
 

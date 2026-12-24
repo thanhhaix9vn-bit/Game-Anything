@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 230" fill="none">
+  <defs>
+    <pattern id="lines" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8L8 0" stroke="#c6b98b" stroke-opacity=".18"/></pattern>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#315c61"/><stop offset="1" stop-color="#193e45"/></linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h520v230H0z"/>
+  <circle cx="374" cy="65" r="39" fill="#d4ae69"/>
+  <path d="M0 145l63-65 37 35 60-80 76 91 50-48 87 68 64-60 83 55v89H0z" fill="#547873"/>
+  <path d="M0 168l70-47 48 28 72-54 56 57 67-35 62 45 74-45 71 45v68H0z" fill="#315b58"/>
+  <path d="M0 192q100-26 202-4t190-5 128-4v51H0z" fill="#163c42"/>
+  <g stroke="#e0c48c" stroke-width="2" stroke-linejoin="round">
+    <path d="M254 157h130v38H254z" fill="#a77c4e"/>
+    <path d="M246 157l22-15h101l23 15z" fill="#d6ae6c"/>
+    <path d="M261 141l22-13h72l23 13z" fill="#d6ae6c"/>
+    <path d="M276 128l21-12h44l21 12z" fill="#d6ae6c"/>
+    <path d="M285 161v32m22-32v32m23-32v32m22-32v32M260 195h118"/>
+    <path d="M242 199h150m-160 6h169"/>
+    <circle cx="91" cy="64" r="31" fill="#22474a"/>
+    <circle cx="91" cy="64" r="24" stroke-width="1"/>
+    <path d="M91 34l6 24 24 6-24 6-6 24-6-24-24-6 24-6z" fill="#b58e54"/>
+    <path d="M91 41v46m-23-23h46" stroke-width="1"/>
+  </g>
+  <path fill="url(#lines)" d="M0 0h520v230H0z"/>
+  <path d="M8 16h21m-21 0v21m504-21h-21m21 0v21M8 214h21m-21 0v-21m504 21h-21m21 0v-21" stroke="#d9bd83"/>
+</svg>

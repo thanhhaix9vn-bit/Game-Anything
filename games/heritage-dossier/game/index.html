@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" data-ga-flow="off">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Heritage Dossier · Unit 6</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="ga-kernel.js"></script>
+  <script defer src="content.js"></script>
+  <script defer src="rules.js"></script>
+  <script defer src="main.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand"><span class="seal" aria-hidden="true">HD</span><div><b>Heritage Dossier</b><small>FIELD ARCHIVE · UNIT 06</small></div></div>
+    <span id="mode" class="mode">Teacher preview</span>
+  </header>
+  <main class="shell">
+    <div class="hero">
+      <div class="hero-copy"><p class="eyebrow">ENGLISH 11 · PRESERVING OUR HERITAGE</p>
+        <h1>Heritage Dossier</h1><p>Investigate the evidence. Build a supported finding.</p>
+      </div>
+      <img src="archive.svg" alt="" class="hero-art">
+    </div>
+    <section class="meter" aria-label="Game progress">
+      <div><span class="eyebrow">INVESTIGATION</span><strong id="progress-label">Briefing</strong></div>
+      <progress id="progress" value="0" max="4">0 of 4</progress>
+      <span id="score">First-pass score 0 / 100</span>
+    </section>
+    <p id="storage-note" class="notice" role="status"></p>
+    <p id="error" class="notice error" role="alert" hidden></p>
+    <div id="app" aria-live="off"></div>
+    <p id="announce" class="sr-only" role="status" aria-live="polite"></p>
+    <details class="drawer" id="teacher">
+      <summary>Teacher desk · Kiểm duyệt nội dung</summary>
+      <p>Đối chiếu bản đồ kiến thức và SGK được phép sử dụng trước khi xác nhận. Xác nhận chỉ lưu tại trình duyệt này và không xác thực danh tính giáo viên.</p>
+      <div id="checks"></div>
+      <button id="approve" type="button" disabled>Confirm this content locally</button>
+      <button id="revoke" type="button">Remove local confirmation</button>
+      <p id="review-status" role="status"></p>
+    </details>
+    <details class="drawer" id="sources">
+      <summary>Source index · Tra cứu nguồn</summary>
+      <p id="source-title"></p>
+      <p>Paraphrases from the project knowledge map. Map reviewed, teacher verification pending until checked locally. Page numbers refer to the printed book and PDF respectively.</p>
+      <div id="source-list" class="source-list"></div>
+      <h3>Vocabulary reference</h3>
+      <div id="vocabulary-list" class="source-list"></div>
+    </details>
+    <details class="drawer" id="history">
+      <summary>Local attempt history · Lịch sử tại máy</summary>
+      <p>Anonymous records in this browser only. Results are self-reported and are not verified achievement.</p>
+      <div id="history-list"></div>
+    </details>
+    <footer>Classroom activity · No account required · Client-reported results</footer>
+  </main>
+</body>
+</html>
