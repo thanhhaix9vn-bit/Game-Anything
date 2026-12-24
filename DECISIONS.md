@@ -66,3 +66,15 @@ This file records decisions confirmed by the project owner. Proposals and unreso
 **Decision:** Approve the [Learning Campaign architecture](docs/reports/LEARNING_CAMPAIGN_ARCHITECTURE_REVIEW.md) as the design direction. A Unit can support independent Classroom activities and an optional Adventure journey using shared knowledge, objectives, evidence references and progress contracts.
 
 **Scope:** Keep Unit 6 G1–G3 independently developable. Add campaign orchestration incrementally outside the upstream core. Approval does not select a concrete runtime integration, storage backend, AI provider or publication policy, and does not authorize implementation or release. D-007 and D-008 remain unconfirmed and D-009 remains deferred.
+
+## D-011 — Learning Campaign contract principles
+
+**Status:** Confirmed
+
+**P1 — Immutable History.** Recorded attempts, choices, assessments and review decisions must remain immutable. Changes create new records while preserving history and traceability.
+
+**P2 — Explicit Trust and Verification.** Distinguish claimed, verified and teacher-assessed results. Client data cannot promote itself to verified. A game score alone does not establish mastery.
+
+**P3 — Independent Learning Modes.** Classroom works without StoryArc, Adventure or Quest. Adventure may reuse Classroom activity revisions while keeping progress and results separate.
+
+**Scope:** These principles do not select a database, authentication, student accounts, AI provider, online/offline policy or revocation policy. D-007 through D-010 retain their existing decisions and statuses.

@@ -25,7 +25,8 @@ This roadmap is a staged planning baseline, not authorization to implement every
 - [x] Specify the [campaign data contract](docs/architecture/LEARNING_CAMPAIGN_DATA_CONTRACT.md) and [Classroom integration boundary](docs/architecture/CLASSROOM_MODE_INTEGRATION.md), with synthetic schema validation.
 - [x] Run the independent [Learning Campaign contract spike](docs/architecture/LEARNING_CAMPAIGN_CONTRACT_SPIKE_REPORT.md) with synthetic rules and the upstream kernel.
 - [x] Document the [contract refinement review](docs/architecture/LEARNING_CAMPAIGN_CONTRACT_REFINEMENT_REVIEW.md) and its proposed run, publication and trust boundaries.
-- [ ] Review the refinement proposals and authorize any versioned contract experiment separately.
+- [x] Record D-011 and run the independent [versioned contract v2 experiment](docs/architecture/LEARNING_CAMPAIGN_CONTRACT_V2_EXPERIMENT_REPORT.md).
+- [ ] Obtain owner review of the v2 experiment and unresolved trust, revocation, storage and access policies before integration.
 - [ ] Review spike findings and remaining run-state, runtime, privacy and storage choices before implementation.
 - [ ] Resolve detailed campaign persistence, publication and integration choices before implementation.
 - [ ] Obtain owner and teacher review of G1 scope, scoring, source coverage and integration options before implementation.

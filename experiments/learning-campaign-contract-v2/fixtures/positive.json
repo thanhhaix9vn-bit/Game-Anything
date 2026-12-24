@@ -1,0 +1,386 @@
+{
+  "nodes": [
+    {
+      "kind": "source",
+      "ref": "source@r1",
+      "body": {
+        "contentDigest": "af689b047051ed2a74255b7d712aefec12c0f9bcf3c1a98ec18451d6507a2c54",
+        "access": "restricted"
+      },
+      "dependencies": []
+    },
+    {
+      "kind": "evidence",
+      "ref": "evidence@r1",
+      "body": {
+        "locator": {
+          "printedPage": 1,
+          "pdfPage": 2
+        }
+      },
+      "dependencies": [
+        {
+          "kind": "source",
+          "ref": "source@r1"
+        }
+      ]
+    },
+    {
+      "kind": "knowledge",
+      "ref": "knowledge@r1",
+      "body": {
+        "statement": "Invented claim",
+        "origin": "textbook_evidence"
+      },
+      "dependencies": [
+        {
+          "kind": "evidence",
+          "ref": "evidence@r1"
+        }
+      ]
+    },
+    {
+      "kind": "objective",
+      "ref": "objective@r1",
+      "body": {
+        "description": "Link an invented claim"
+      },
+      "dependencies": [
+        {
+          "kind": "knowledge",
+          "ref": "knowledge@r1"
+        }
+      ]
+    },
+    {
+      "kind": "activity",
+      "ref": "activity@r1",
+      "body": {
+        "packageDigest": "ac8b11df83a29965ccdc0ff5cd1e0457842bb852ef713a668be905c96bfc2044",
+        "adapterVersion": "1",
+        "bindings": [
+          {
+            "objectiveRef": "objective@r1",
+            "criterionId": "link",
+            "knowledgeRefs": [
+              "knowledge@r1"
+            ]
+          }
+        ]
+      },
+      "dependencies": [
+        {
+          "kind": "objective",
+          "ref": "objective@r1"
+        },
+        {
+          "kind": "knowledge",
+          "ref": "knowledge@r1"
+        }
+      ]
+    },
+    {
+      "kind": "quest",
+      "ref": "quest-one@r1",
+      "body": {
+        "chapterRef": "chapter@r1",
+        "activityRefs": [
+          "activity@r1"
+        ],
+        "prerequisites": [],
+        "choices": [
+          {
+            "id": "next",
+            "targetType": "quest",
+            "target": "quest-two@r1",
+            "setFlags": {
+              "route": "next"
+            }
+          }
+        ]
+      },
+      "dependencies": [
+        {
+          "kind": "activity",
+          "ref": "activity@r1"
+        }
+      ]
+    },
+    {
+      "kind": "quest",
+      "ref": "quest-two@r1",
+      "body": {
+        "chapterRef": "chapter@r1",
+        "activityRefs": [
+          "activity@r1"
+        ],
+        "prerequisites": [
+          {
+            "kind": "quest_completed",
+            "ref": "quest-one@r1"
+          }
+        ],
+        "choices": [
+          {
+            "id": "finish",
+            "targetType": "ending",
+            "target": "end",
+            "setFlags": {}
+          }
+        ]
+      },
+      "dependencies": [
+        {
+          "kind": "activity",
+          "ref": "activity@r1"
+        }
+      ]
+    },
+    {
+      "kind": "chapter",
+      "ref": "chapter@r1",
+      "body": {
+        "arcRef": "arc@r1",
+        "questRefs": [
+          "quest-one@r1",
+          "quest-two@r1"
+        ],
+        "prerequisites": []
+      },
+      "dependencies": [
+        {
+          "kind": "quest",
+          "ref": "quest-one@r1"
+        },
+        {
+          "kind": "quest",
+          "ref": "quest-two@r1"
+        }
+      ]
+    },
+    {
+      "kind": "arc",
+      "ref": "arc@r1",
+      "body": {
+        "chapterRefs": [
+          "chapter@r1"
+        ],
+        "entryQuestRef": "quest-one@r1",
+        "endingIds": [
+          "end"
+        ]
+      },
+      "dependencies": [
+        {
+          "kind": "chapter",
+          "ref": "chapter@r1"
+        }
+      ]
+    },
+    {
+      "kind": "campaign",
+      "ref": "campaign@r1",
+      "body": {
+        "title": "Invented campaign",
+        "activityRefs": [
+          "activity@r1"
+        ],
+        "arcRefs": [
+          "arc@r1"
+        ]
+      },
+      "dependencies": [
+        {
+          "kind": "activity",
+          "ref": "activity@r1"
+        },
+        {
+          "kind": "arc",
+          "ref": "arc@r1"
+        }
+      ]
+    }
+  ],
+  "reviews": [
+    {
+      "contractVersion": "2.0-experimental",
+      "id": "review-knowledge-r1",
+      "targetType": "knowledge",
+      "targetRef": "knowledge@r1",
+      "targetHash": "6577b70fdbd0bb6ccfe3ac085459f011182711a8b67e0bbd76ebe450d70dd769",
+      "dependencyHash": "38800f218e5e697ce4d186968561d034beee0dd03339313e7c88e0a69da97811",
+      "decision": "approved",
+      "reviewerRef": "teacher-demo",
+      "recordedAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "contractVersion": "2.0-experimental",
+      "id": "review-objective-r1",
+      "targetType": "objective",
+      "targetRef": "objective@r1",
+      "targetHash": "88a24e1be397be89a65b74b34ebbe2386c5895c783fe346ae28edcf88f93cd5a",
+      "dependencyHash": "fe2f23d04823d553af867a074853556dce3516fb79df41e5f33f19c3281c7f26",
+      "decision": "approved",
+      "reviewerRef": "teacher-demo",
+      "recordedAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "contractVersion": "2.0-experimental",
+      "id": "review-activity-r1",
+      "targetType": "activity",
+      "targetRef": "activity@r1",
+      "targetHash": "98961193dea79fe9f7820e19f40ba9c4fee38294aedd340ed440721ef84c2699",
+      "dependencyHash": "1c3bf263d71aece0842695afdfd43759a0660c887d60bc7f776eb65b12d45b93",
+      "decision": "approved",
+      "reviewerRef": "teacher-demo",
+      "recordedAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "contractVersion": "2.0-experimental",
+      "id": "review-quest-one-r1",
+      "targetType": "quest",
+      "targetRef": "quest-one@r1",
+      "targetHash": "464117193b3d6994fcbc19044a6f3f701597d569235e2f309613e74f8d4f9c2d",
+      "dependencyHash": "50e8fac02c8b7f4bdad3f16faca17955578c69d06ac084e71f0217ae9d871377",
+      "decision": "approved",
+      "reviewerRef": "teacher-demo",
+      "recordedAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "contractVersion": "2.0-experimental",
+      "id": "review-quest-two-r1",
+      "targetType": "quest",
+      "targetRef": "quest-two@r1",
+      "targetHash": "81d18faf2eb2388ceac297e8d692b68e40a588cd9f263a79ec4ef7c94c222897",
+      "dependencyHash": "83de085e7025ab9baadac5c7dc339ad5f44b271fc001e1b49e01e8961ebc8974",
+      "decision": "approved",
+      "reviewerRef": "teacher-demo",
+      "recordedAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "contractVersion": "2.0-experimental",
+      "id": "review-chapter-r1",
+      "targetType": "chapter",
+      "targetRef": "chapter@r1",
+      "targetHash": "2e2f9384cea48634993497dce97fea82872b435f675a82aa766875cc4afdfaa5",
+      "dependencyHash": "57dc00c551e5da8cde67f9ab9b468264c9c9c545d577b1c93e6b21a07088f2ce",
+      "decision": "approved",
+      "reviewerRef": "teacher-demo",
+      "recordedAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "contractVersion": "2.0-experimental",
+      "id": "review-arc-r1",
+      "targetType": "arc",
+      "targetRef": "arc@r1",
+      "targetHash": "75b1de75c1541bbb381385e0d1b9b16b42486e5927c8487f313109774eca45fb",
+      "dependencyHash": "db49ee016bcc657be0cce8b29bbf3b930dab720bc7ca7ea5ebcf731f464d25ab",
+      "decision": "approved",
+      "reviewerRef": "teacher-demo",
+      "recordedAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "contractVersion": "2.0-experimental",
+      "id": "review-campaign-r1",
+      "targetType": "campaign",
+      "targetRef": "campaign@r1",
+      "targetHash": "9740460e9dc1bceb1ead7c8b0d5aa6a7408aa31e2d4bfaba24d52a23791c7f2f",
+      "dependencyHash": "85925e15af53992476b71c89feda09176367711fd11f674f3e599a43e30756aa",
+      "decision": "approved",
+      "reviewerRef": "teacher-demo",
+      "recordedAt": "2026-01-01T00:00:00Z"
+    }
+  ],
+  "publication": {
+    "contractVersion": "2.0-experimental",
+    "id": "pub-one",
+    "campaignRef": "campaign@r1",
+    "manifestHash": "85925e15af53992476b71c89feda09176367711fd11f674f3e599a43e30756aa",
+    "reviewIds": [
+      "review-knowledge-r1",
+      "review-objective-r1",
+      "review-activity-r1",
+      "review-quest-one-r1",
+      "review-quest-two-r1",
+      "review-chapter-r1",
+      "review-arc-r1",
+      "review-campaign-r1"
+    ],
+    "recordedAt": "2026-01-01T00:00:00Z"
+  },
+  "run": {
+    "contractVersion": "2.0-experimental",
+    "id": "run-one",
+    "publicationId": "pub-one",
+    "arcRef": "arc@r1",
+    "subjectRef": "subject-demo",
+    "reducerVersion": "1",
+    "createdAt": "2026-01-01T00:00:00Z"
+  },
+  "reservation": {
+    "attemptId": "attempt-one",
+    "sessionId": "run-one",
+    "publicationId": "pub-one",
+    "activityRef": "activity@r1",
+    "packageDigest": "ac8b11df83a29965ccdc0ff5cd1e0457842bb852ef713a668be905c96bfc2044",
+    "adapterVersion": "1",
+    "seed": 42,
+    "mode": "adventure",
+    "runId": "run-one",
+    "questRef": "quest-one@r1"
+  },
+  "receipt": {
+    "contractVersion": "2.0-experimental",
+    "id": "receipt-one",
+    "attemptId": "attempt-one",
+    "publicationId": "pub-one",
+    "activityRef": "activity@r1",
+    "packageDigest": "ac8b11df83a29965ccdc0ff5cd1e0457842bb852ef713a668be905c96bfc2044",
+    "status": "completed",
+    "score": 100,
+    "evidence": [
+      {
+        "objectiveRef": "objective@r1",
+        "criterionId": "link",
+        "knowledgeRefs": [
+          "knowledge@r1"
+        ]
+      }
+    ]
+  },
+  "snapshot": {
+    "contractVersion": "2.0-experimental",
+    "id": "snapshot-one",
+    "attemptId": "attempt-one",
+    "publicationId": "pub-one",
+    "activityRef": "activity@r1",
+    "packageDigest": "ac8b11df83a29965ccdc0ff5cd1e0457842bb852ef713a668be905c96bfc2044",
+    "adapterVersion": "1",
+    "snapshotVersion": "demo/1",
+    "seed": 42,
+    "state": {
+      "position": 1
+    }
+  },
+  "checkpoint": {
+    "attemptId": "attempt-one",
+    "publicationId": "pub-one",
+    "activityRef": "activity@r1",
+    "packageDigest": "ac8b11df83a29965ccdc0ff5cd1e0457842bb852ef713a668be905c96bfc2044",
+    "adapterVersion": "1",
+    "snapshotVersion": "demo/1",
+    "seed": 42,
+    "snapshotDigest": "b379f184c1f8e41dfa7baf0736463685e96f7d5d888b8e76d8278f505063a8b3",
+    "snapshotRef": "snapshot-one"
+  },
+  "assessment": {
+    "contractVersion": "2.0-experimental",
+    "id": "assessment-one",
+    "attemptId": "attempt-one",
+    "objectiveRef": "objective@r1",
+    "criterionId": "link",
+    "status": "demonstrated",
+    "reviewerRef": "teacher-demo",
+    "recordedAt": "2026-01-01T00:00:00Z"
+  }
+}

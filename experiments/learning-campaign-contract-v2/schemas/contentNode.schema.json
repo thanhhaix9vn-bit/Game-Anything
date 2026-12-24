@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Experimental v2 contentNode",
+  "$ref": "#/$defs/contentNode",
+  "$defs": {
+    "contentNode": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "campaign",
+            "arc",
+            "chapter",
+            "quest",
+            "activity",
+            "knowledge",
+            "objective",
+            "source",
+            "evidence"
+          ]
+        },
+        "ref": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}@r[1-9][0-9]*$"
+        },
+        "body": {
+          "type": "object"
+        },
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "enum": [
+                  "campaign",
+                  "arc",
+                  "chapter",
+                  "quest",
+                  "activity",
+                  "knowledge",
+                  "objective",
+                  "source",
+                  "evidence"
+                ]
+              },
+              "ref": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}@r[1-9][0-9]*$"
+              }
+            },
+            "required": [
+              "kind",
+              "ref"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "kind",
+        "ref",
+        "body",
+        "dependencies"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

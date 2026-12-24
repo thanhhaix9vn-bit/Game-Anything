@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Experimental v2 lifecycle",
+  "$ref": "#/$defs/lifecycle",
+  "$defs": {
+    "lifecycle": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+        },
+        "contractVersion": {
+          "const": "2.0-experimental"
+        },
+        "publicationId": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+        },
+        "type": {
+          "enum": [
+            "Published",
+            "Revoked"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "recordedAt": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "contractVersion",
+        "publicationId",
+        "type",
+        "reason",
+        "recordedAt"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

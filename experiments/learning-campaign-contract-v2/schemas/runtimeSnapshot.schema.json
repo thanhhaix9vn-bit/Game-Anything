@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Experimental v2 runtimeSnapshot",
+  "$ref": "#/$defs/runtimeSnapshot",
+  "$defs": {
+    "runtimeSnapshot": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+        },
+        "contractVersion": {
+          "const": "2.0-experimental"
+        },
+        "attemptId": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+        },
+        "publicationId": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+        },
+        "activityRef": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}@r[1-9][0-9]*$"
+        },
+        "packageDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "adapterVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "snapshotVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "state": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "contractVersion",
+        "attemptId",
+        "publicationId",
+        "activityRef",
+        "packageDigest",
+        "adapterVersion",
+        "snapshotVersion",
+        "seed",
+        "state"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -49,6 +49,9 @@ __pycache__/
 !/docs/architecture/learning-campaign.fixture.json
 !/docs/architecture/LEARNING_CAMPAIGN_CONTRACT_SPIKE_REPORT.md
 !/docs/architecture/LEARNING_CAMPAIGN_CONTRACT_REFINEMENT_REVIEW.md
+!/docs/architecture/LEARNING_CAMPAIGN_CONTRACT_V2_PROPOSAL.md
+!/docs/architecture/LEARNING_CAMPAIGN_V1_V2_MIGRATION.md
+!/docs/architecture/LEARNING_CAMPAIGN_CONTRACT_V2_EXPERIMENT_REPORT.md
 !/docs/reports/
 /docs/reports/*
 !/docs/reports/LEARNING_CAMPAIGN_ARCHITECTURE_REVIEW.md

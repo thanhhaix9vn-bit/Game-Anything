@@ -114,6 +114,14 @@ Selected Node tests returned 10 passed and 5 failed on the Windows environment. 
 - The review reproduced gaps in imported completion, review freshness, transitive hashes, assessment roots and client receipt/snapshot trust. Existing spike tests still pass 21/21; these tests do not establish production trust or durable recovery.
 - Next, review the proposed versioned contracts and policy choices before authorizing further experiments. No schema, runtime or decision status changed. Phase 0 remains open.
 
+### Learning Campaign contract v2 experiment
+
+- Recorded owner-confirmed P1–P3 in D-011. Added independent versioned schemas, synthetic fixtures, contract tests and migration assessment under `experiments/learning-campaign-contract-v2/`.
+- The [proposal](docs/architecture/LEARNING_CAMPAIGN_CONTRACT_V2_PROPOSAL.md), [migration guide](docs/architecture/LEARNING_CAMPAIGN_V1_V2_MIGRATION.md) and [experiment report](docs/architecture/LEARNING_CAMPAIGN_CONTRACT_V2_EXPERIMENT_REPORT.md) describe replay, review heads, publication lifecycle and trust boundaries.
+- Node v2 tests passed 32/32, v1 spike 21/21 and Unit 6 mapping 16/16. Independent PowerShell schema checks and limits are recorded in the report.
+- No application integration or production storage, authorization or verifier was implemented. D-007 Open, D-008 Proposed, D-009 Deferred and D-010 Confirmed remain unchanged. Phase 0 remains open.
+- Next, request owner review of the experiment and unresolved policies before any runtime integration.
+
 ## Reporting rule
 
 Every implementation task must update this file with:

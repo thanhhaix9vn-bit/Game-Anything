@@ -1,0 +1,728 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Experimental v2 event",
+  "$ref": "#/$defs/event",
+  "$defs": {
+    "event": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "contractVersion": {
+              "const": "2.0-experimental"
+            },
+            "eventId": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+            },
+            "requestId": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+            },
+            "runId": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+            },
+            "seq": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "reducerVersion": {
+              "const": "1"
+            },
+            "recordedAt": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": {
+              "const": "RunStarted"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "run": {
+                  "$ref": "#/$defs/learningRun"
+                },
+                "entryQuestRef": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}@r[1-9][0-9]*$"
+                }
+              },
+              "required": [
+                "run",
+                "entryQuestRef"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "contractVersion",
+            "eventId",
+            "requestId",
+            "runId",
+            "seq",
+            "reducerVersion",
+            "recordedAt",
+            "type",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "contractVersion": {
+              "const": "2.0-experimental"
+            },
+            "eventId": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+            },
+            "requestId": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+            },
+            "runId": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+            },
+            "seq": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "reducerVersion": {
+              "const": "1"
+            },
+            "recordedAt": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": {
+              "const": "AttemptOpened"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "reservation": {
+                  "$ref": "#/$defs/reservation"
+                }
+              },
+              "required": [
+                "reservation"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "contractVersion",
+            "eventId",
+            "requestId",
+            "runId",
+            "seq",
+            "reducerVersion",
+            "recordedAt",
+            "type",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "contractVersion": {
+              "const": "2.0-experimental"
+            },
+            "eventId": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+            },
+            "requestId": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+            },
+            "runId": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+            },
+            "seq": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "reducerVersion": {
+              "const": "1"
+            },
+            "recordedAt": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": {
+              "const": "AttemptRecorded"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "attempt": {
+                  "$ref": "#/$defs/attempt"
+                }
+              },
+              "required": [
+                "attempt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "contractVersion",
+            "eventId",
+            "requestId",
+            "runId",
+            "seq",
+            "reducerVersion",
+            "recordedAt",
+            "type",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "contractVersion": {
+              "const": "2.0-experimental"
+            },
+            "eventId": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+            },
+            "requestId": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+            },
+            "runId": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+            },
+            "seq": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "reducerVersion": {
+              "const": "1"
+            },
+            "recordedAt": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": {
+              "const": "QuestCompleted"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "questRef": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}@r[1-9][0-9]*$"
+                },
+                "attemptIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "questRef",
+                "attemptIds"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "contractVersion",
+            "eventId",
+            "requestId",
+            "runId",
+            "seq",
+            "reducerVersion",
+            "recordedAt",
+            "type",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "contractVersion": {
+              "const": "2.0-experimental"
+            },
+            "eventId": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+            },
+            "requestId": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+            },
+            "runId": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+            },
+            "seq": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "reducerVersion": {
+              "const": "1"
+            },
+            "recordedAt": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": {
+              "const": "ChoiceApplied"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "questRef": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}@r[1-9][0-9]*$"
+                },
+                "choiceId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+                }
+              },
+              "required": [
+                "questRef",
+                "choiceId"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "contractVersion",
+            "eventId",
+            "requestId",
+            "runId",
+            "seq",
+            "reducerVersion",
+            "recordedAt",
+            "type",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "contractVersion": {
+              "const": "2.0-experimental"
+            },
+            "eventId": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+            },
+            "requestId": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+            },
+            "runId": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+            },
+            "seq": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "reducerVersion": {
+              "const": "1"
+            },
+            "recordedAt": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": {
+              "const": "CheckpointLinked"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "checkpoint": {
+                  "$ref": "#/$defs/checkpoint"
+                }
+              },
+              "required": [
+                "checkpoint"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "contractVersion",
+            "eventId",
+            "requestId",
+            "runId",
+            "seq",
+            "reducerVersion",
+            "recordedAt",
+            "type",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "contractVersion": {
+              "const": "2.0-experimental"
+            },
+            "eventId": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+            },
+            "requestId": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+            },
+            "runId": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+            },
+            "seq": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "reducerVersion": {
+              "const": "1"
+            },
+            "recordedAt": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": {
+              "const": "RunClosed"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "reason": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "contractVersion",
+            "eventId",
+            "requestId",
+            "runId",
+            "seq",
+            "reducerVersion",
+            "recordedAt",
+            "type",
+            "payload"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "learningRun": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+        },
+        "contractVersion": {
+          "const": "2.0-experimental"
+        },
+        "publicationId": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+        },
+        "arcRef": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}@r[1-9][0-9]*$"
+        },
+        "subjectRef": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reducerVersion": {
+          "const": "1"
+        }
+      },
+      "required": [
+        "id",
+        "contractVersion",
+        "publicationId",
+        "arcRef",
+        "subjectRef",
+        "createdAt",
+        "reducerVersion"
+      ],
+      "additionalProperties": false
+    },
+    "reservation": {
+      "type": "object",
+      "properties": {
+        "attemptId": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+        },
+        "sessionId": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+        },
+        "publicationId": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+        },
+        "activityRef": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}@r[1-9][0-9]*$"
+        },
+        "packageDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "adapterVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mode": {
+          "enum": [
+            "classroom",
+            "adventure"
+          ]
+        },
+        "runId": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+        },
+        "questRef": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}@r[1-9][0-9]*$"
+        }
+      },
+      "required": [
+        "attemptId",
+        "sessionId",
+        "publicationId",
+        "activityRef",
+        "packageDigest",
+        "adapterVersion",
+        "seed",
+        "mode"
+      ],
+      "additionalProperties": false
+    },
+    "attempt": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+        },
+        "contractVersion": {
+          "const": "2.0-experimental"
+        },
+        "sessionId": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+        },
+        "mode": {
+          "enum": [
+            "classroom",
+            "adventure"
+          ]
+        },
+        "receipt": {
+          "$ref": "#/$defs/claimedReceipt"
+        },
+        "recordedAt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "runId": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+        },
+        "questRef": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}@r[1-9][0-9]*$"
+        }
+      },
+      "required": [
+        "id",
+        "contractVersion",
+        "sessionId",
+        "mode",
+        "receipt",
+        "recordedAt"
+      ],
+      "additionalProperties": false
+    },
+    "claimedReceipt": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+        },
+        "contractVersion": {
+          "const": "2.0-experimental"
+        },
+        "attemptId": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+        },
+        "publicationId": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+        },
+        "activityRef": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}@r[1-9][0-9]*$"
+        },
+        "packageDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "status": {
+          "enum": [
+            "completed",
+            "abandoned"
+          ]
+        },
+        "score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "objectiveRef": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}@r[1-9][0-9]*$"
+              },
+              "knowledgeRefs": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}@r[1-9][0-9]*$"
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "criterionId": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+              }
+            },
+            "required": [
+              "objectiveRef",
+              "knowledgeRefs",
+              "criterionId"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "actionLogDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "checkpoint": {
+          "$ref": "#/$defs/checkpoint"
+        }
+      },
+      "required": [
+        "id",
+        "contractVersion",
+        "attemptId",
+        "publicationId",
+        "activityRef",
+        "packageDigest",
+        "status",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "checkpoint": {
+      "type": "object",
+      "properties": {
+        "attemptId": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+        },
+        "publicationId": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+        },
+        "activityRef": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}@r[1-9][0-9]*$"
+        },
+        "packageDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "adapterVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "snapshotVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "snapshotDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "snapshotRef": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+        }
+      },
+      "required": [
+        "attemptId",
+        "publicationId",
+        "activityRef",
+        "packageDigest",
+        "adapterVersion",
+        "snapshotVersion",
+        "seed",
+        "snapshotDigest",
+        "snapshotRef"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Experimental v2 verifiedResult",
+  "$ref": "#/$defs/verifiedResult",
+  "$defs": {
+    "verifiedResult": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+        },
+        "contractVersion": {
+          "const": "2.0-experimental"
+        },
+        "receiptId": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+        },
+        "receiptHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "method": {
+          "enum": [
+            "trusted_replay",
+            "trusted_evaluator"
+          ]
+        },
+        "verifierVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verificationEvidenceRef": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+        },
+        "recordedAt": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "contractVersion",
+        "receiptId",
+        "receiptHash",
+        "method",
+        "verifierVersion",
+        "verificationEvidenceRef",
+        "recordedAt"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Experimental v2 publication",
+  "$ref": "#/$defs/publication",
+  "$defs": {
+    "publication": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+        },
+        "contractVersion": {
+          "const": "2.0-experimental"
+        },
+        "campaignRef": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}@r[1-9][0-9]*$"
+        },
+        "manifestHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "reviewIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "recordedAt": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "contractVersion",
+        "campaignRef",
+        "manifestHash",
+        "reviewIds",
+        "recordedAt"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

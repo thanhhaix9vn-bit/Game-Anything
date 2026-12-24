@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Experimental v2 learningRun",
+  "$ref": "#/$defs/learningRun",
+  "$defs": {
+    "learningRun": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+        },
+        "contractVersion": {
+          "const": "2.0-experimental"
+        },
+        "publicationId": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+        },
+        "arcRef": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}@r[1-9][0-9]*$"
+        },
+        "subjectRef": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,99}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reducerVersion": {
+          "const": "1"
+        }
+      },
+      "required": [
+        "id",
+        "contractVersion",
+        "publicationId",
+        "arcRef",
+        "subjectRef",
+        "createdAt",
+        "reducerVersion"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

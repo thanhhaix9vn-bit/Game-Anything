@@ -1,0 +1,10 @@
+{
+  "description": "Synthetic mutations applied to positive.json by contract.test.mjs",
+  "cases": [
+    {"name":"forged-verified","record":"receipt","path":["verified"],"value":true,"expected":"forbidden"},
+    {"name":"wrong-digest","record":"receipt","path":["packageDigest"],"value":"0000000000000000000000000000000000000000000000000000000000000000","expected":"receipt identity"},
+    {"name":"wrong-checkpoint-build","record":"checkpoint","path":["adapterVersion"],"value":"other","expected":"checkpoint identity"},
+    {"name":"wrong-checkpoint-attempt","record":"checkpoint","path":["attemptId"],"value":"other","expected":"checkpoint attempt"},
+    {"name":"bad-score","record":"receipt","path":["score"],"value":101,"expected":"claimedReceipt"}
+  ]
+}
