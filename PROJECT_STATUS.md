@@ -142,6 +142,14 @@ Selected Node tests returned 10 passed and 5 failed on the Windows environment. 
 - Next, obtain teacher source review and classroom usability feedback. No public
   deployment, G2, G3 or Adventure implementation has started.
 
+### G1 first-time player experience
+
+- Added guided H1 gameplay with highlighted controls, explicit pause/skip/complete
+  states and a clearer start screen. [Report](docs/reports/UNIT_06_G1_FIRST_TIME_PLAYER_REPORT.md).
+- G1 and guide unit tests and Chrome desktop/mobile playthroughs passed.
+  A real first-time learner session has not been conducted. Direct textbook
+  review remains pending. No change to scoring or upstream core.
+
 ## Reporting rule
 
 Every implementation task must update this file with:

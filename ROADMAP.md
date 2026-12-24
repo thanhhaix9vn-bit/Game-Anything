@@ -48,6 +48,10 @@ adds guided practice, illustrated investigations and evidence linking. Desktop
 and mobile Chrome playthroughs passed. Direct textbook validation and
 classroom usability review remain pending.
 
+The [first-time player update](docs/reports/UNIT_06_G1_FIRST_TIME_PLAYER_REPORT.md)
+adds guided H1 play and automated checks. Run an unassisted learner session
+before treating first-time usability as validated.
+
 - [ ] Define the minimum supported material input.
 - [ ] Build a traceable educational knowledge representation.
 - [ ] Connect the education adapter to the existing game-generation foundation.

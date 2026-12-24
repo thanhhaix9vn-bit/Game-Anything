@@ -18,6 +18,7 @@
   const prefix = 'heritage-dossier:v1:';
   const memory = new Map();
   let fingerprint = null, approved = false, active = null, api, persistent = true, hintCase = null;
+  const training = window.HeritageGuide;
   const checks = [
     'Đã đối chiếu diễn giải và vị trí trang với nguồn được phép sử dụng.',
     'Đã kiểm tra cả đáp án thay thế, tiêu chí và phản hồi của bốn hồ sơ.',
@@ -78,7 +79,7 @@
     const stage = el('div', undefined, 'scene-stage');
     add(stage, art(d.id.toLowerCase(), '0 0 800 340', 'scene-art'));
     for (const [label, card, x, y] of info.points) {
-      const b = actionButton('Inspect ' + label, 'inspect-' + card, 'hotspot');
+      const b = highlight(actionButton('Inspect ' + label, 'inspect-' + card, 'hotspot', 'scene'), 'scene');
       b.style.left = x + '%'; b.style.top = y + '%';
       b.setAttribute('aria-pressed', String(s.openCard === card)); add(stage, b);
     }
@@ -113,37 +114,82 @@
       add(list, row);
     }
   }
-  let trained = false;
-  try { trained = sessionStorage.getItem(prefix + 'trained') === 'yes'; } catch { /* optional preference */ }
-  function guide() {
-    const dialog = $('guide'), body = $('guide-body');
-    let picked = '', linked = false;
-    function draw(message = '') {
-      body.replaceChildren();
-      add(body, el('p', 'You are a field investigator. Inspect a source card, choose a finding, then link the evidence that supports it.'));
-      add(body, el('p', 'Practice · A fictional archive contains a drawing and an unrelated travel ticket.', 'notice'));
-      const choices = el('div', undefined, 'choices');
-      for (const [id, label, icon] of [['drawing', 'Drawing of the archive', 'art'], ['ticket', 'Travel ticket', 'online']]) {
-        const b = button('', () => { picked = id; linked = false; draw(); }, 'practice-card');
-        b.setAttribute('aria-pressed', String(picked === id)); add(b, art('clue-' + icon), el('span', label)); add(choices, b);
-      }
-      add(body, el('p', '1 · Select evidence that shows what the archive looks like.'), choices);
-      const link = button(linked ? 'Evidence linked ✓' : 'Link selected evidence', () => {
-        if (picked === 'drawing') { linked = true; draw('The drawing supports the finding. Submit to finish practice.'); }
-        else draw('The ticket does not show the archive. Try the drawing.');
-      }, 'primary');
-      link.disabled = !picked; add(body, el('p', '2 · Link your evidence to the finding.'), link);
-      if (message) add(body, el('p', message, 'notice'));
-      if (linked) add(body, button('Submit practice and finish', () => dialog.close(), 'primary'));
-      add(body, el('p', 'In each dossier, submit your finding. If it needs revision, inspect the feedback and try again. Only your first submission counts toward the score.', 'meta'));
-    }
-    draw(); if (!dialog.open) dialog.showModal();
+  // Guide preferences are separate from immutable attempt events and never imply achievement.
+  function saveGuide() {
+    if (!active?.guide) return;
+    try { sessionStorage.setItem(prefix + 'guide:' + active.meta.id, JSON.stringify(active.guide)); }
+    catch { /* guidance remains available in memory */ }
   }
-  $('help').addEventListener('click', guide);
+  function loadGuide(id, s) {
+    let saved = null;
+    try { saved = JSON.parse(sessionStorage.getItem(prefix + 'guide:' + id)); } catch { /* optional UI state */ }
+    return training.reconcile(saved, s);
+  }
+  function guideChange(status) {
+    if (!active?.guide) return;
+    active.guide = status === 'active' ? training.resume(active.guide, state()) : { ...active.guide, status };
+    saveGuide();
+    if ($('guide').open) $('guide').close();
+    render();
+  }
+  function inH1() { return active && state().index === 0 && ['editing', 'feedback'].includes(state().phase); }
+  function canResumeGuide() {
+    return inH1() && (state().phase !== 'feedback' || active.guide.step === 'feedback');
+  }
+  function help() {
+    const body = $('guide-body'); body.replaceChildren();
+    add(body, el('p', 'You are a field investigator. Explore the scene, read source cards, choose a finding and connect evidence.'));
+    if (inH1()) {
+      add(body, el('p', 'H1 guide · ' + active.guide.status, 'notice'));
+      if (canResumeGuide()) add(body, button('Resume H1 guide', () => guideChange('active'), 'primary'));
+      else add(body, el('p', 'Continue or revise the current finding. Start a new guided play to practise all steps.', 'meta'));
+    } else {
+      add(body, el('p', 'Start guided play from the briefing to practise inside H1. You can use the same explore, connect and submit steps in every dossier.', 'notice'));
+    }
+    const list = el('ol');
+    for (const [title, instruction] of Object.values(training.steps)) add(list, el('li', title + ' · ' + instruction));
+    add(body, list, el('p', 'Chọn Inspect để mở chứng cứ, chọn nhận định, nối thẻ rồi nộp. Nếu cần, hãy sửa theo phản hồi.', 'meta'));
+    if (!$('guide').open) $('guide').showModal();
+  }
+  $('help').addEventListener('click', help);
   $('close-guide').addEventListener('click', () => $('guide').close());
-  $('guide').addEventListener('close', () => {
-    trained = true; try { sessionStorage.setItem(prefix + 'trained', 'yes'); } catch { /* optional preference */ }
-  });
+  function guidedStep(step) { return inH1() && active.guide.status === 'active' && active.guide.step === step; }
+  function highlight(node, step) {
+    if (guidedStep(step)) { node.classList.add('guide-target'); node.dataset.guideTarget = 'true'; }
+    return node;
+  }
+  function nearbyCue(parent, ...steps) {
+    const step = steps.find(guidedStep);
+    if (step) add(parent, el('p', training.steps[step][1], 'nearby-cue'));
+  }
+  function guidePanel(parent) {
+    if (!inH1()) return;
+    const g = active.guide, panel = el('section', undefined, 'guide-panel');
+    panel.setAttribute('aria-label', 'H1 guided gameplay');
+    if (g.status !== 'active') {
+      const label = { paused: 'Guide paused', skipped: 'Guide skipped', completed: 'Guide completed' }[g.status];
+      add(panel, el('b', label));
+      if (g.status !== 'completed') {
+        add(panel, el('p', 'You can play freely or resume the H1 guide.', 'meta'));
+        if (canResumeGuide()) add(panel, button('Resume H1 guide', () => guideChange('active')));
+      }
+    } else {
+      const [title, instruction, vi] = training.steps[g.step];
+      const index = Object.keys(training.steps).indexOf(g.step) + 1;
+      add(panel, el('span', 'GUIDED H1 · STEP ' + index + ' / 7', 'eyebrow'),
+        el('h3', title), el('p', instruction));
+      const viHelp = add(el('details', undefined, 'guide-translation'), el('summary', 'Tiếng Việt'), el('p', vi));
+      add(panel, viHelp);
+      const controls = el('div', undefined, 'actions');
+      add(controls, button('Pause guide', () => guideChange('paused')),
+        button('Skip guide', () => guideChange('skipped')));
+      if (['link', 'submit'].includes(g.step)) add(controls, button('Back to finding', () => {
+        active.guide = { ...g, step: 'choose' }; saveGuide(); render();
+      }));
+      add(panel, controls);
+    }
+    add(parent, panel);
+  }
   function makeApi() {
     const game = window.GAKernel(rules.createRules(content)).api;
     game.reset(1); return game;
@@ -186,19 +232,26 @@
     try { writeOnce(metaKey(id), meta); }
     catch (e) { announce(e.message); return; }
     api = makeApi(); window.__GA__ = api;
-    active = { meta, next: 1 };
+    active = { meta, next: 1, guide: training.fresh() }; saveGuide();
     render();
-    if (!trained) guide();
   }
-  function perform(id) {
+  function perform(id, origin = 'other') {
     if (!active || !isLegal(api, id)) return;
+    if (!training.allows(active.guide, id, origin, state())) return;
     if (active.meta.mode === 'classroom' && !approved) {
       fail('Local confirmation removed. Start a teacher preview.'); return;
     }
     try {
+      const before = state();
       appendEvent({ type: 'action', action: id });
       if (!api.step(id)) throw Error('Action rejected');
       active.next++;
+      if (id === 'next') {
+        active.guide = training.finish(active.guide, before);
+      } else {
+        active.guide = training.after(active.guide, id, origin, before);
+      }
+      saveGuide();
       render(id);
     } catch (e) { fail(e.message); }
   }
@@ -213,15 +266,16 @@
   function resume(meta) {
     try {
       const restored = restore(meta);
-      api = restored.game; window.__GA__ = api; active = { meta, next: restored.next };
+      api = restored.game; window.__GA__ = api;
+      active = { meta, next: restored.next, guide: loadGuide(meta.id, api.state()) };
       render();
     } catch (e) { fail(e.message); }
   }
   function announce(text) { $('announce').textContent = text; }
   function fail(text) { $('error').textContent = text; $('error').hidden = false; }
-  function actionButton(label, id, cls) {
-    const b = button(label, () => perform(id), cls);
-    b.dataset.action = id; return b;
+  function actionButton(label, id, cls, origin = 'other') {
+    const b = button(label, () => perform(id, origin), cls);
+    b.dataset.action = id; b.dataset.origin = origin; return b;
   }
   function heading(parent, title, subtitle) {
     const h = el('h2', title); h.tabIndex = -1; add(parent, h);
@@ -233,7 +287,7 @@
     const s = state(), app = $('app'), panel = el('section', undefined, 'panel');
     document.body.dataset.phase = active ? s.phase : 'home';
     app.replaceChildren(panel);
-    $('mode').textContent = active ? (active.meta.mode === 'classroom' ? 'Classroom · local' : 'Teacher preview') : 'Teacher preview';
+    $('mode').textContent = active ? (active.meta.mode === 'classroom' ? 'Classroom · local' : 'Guided preview') : 'Player briefing';
     $('progress').value = Math.min(s.index, 4) + Number(s.phase === 'feedback' && s.feedback?.correct);
     $('progress').value = Math.min(4, $('progress').value);
     $('progress-label').textContent = s.phase === 'briefing' ? 'Briefing' :
@@ -241,24 +295,29 @@
     const report = rules.report(s, content);
     $('score').textContent = 'First-pass score ' + report.score + ' / 100';
     if (!active) {
-      heading(panel, 'Mission briefing', 'Bạn là điều tra viên hồ sơ. Mở thẻ nguồn, phân loại thông tin và nối bằng chứng phù hợp.');
-      add(panel, el('p', 'Your assignment · ' + content.objective), dossierBoard(0),
-        el('p', 'Inspect the scenes, connect evidence to a finding, and file each dossier. Your first submission sets the score; you can revise to complete a file.', 'muted'));
-      const actions = el('div', undefined, 'actions');
-      add(actions, button('Teacher preview · Xem thử', () => start('preview'), 'primary'));
+      heading(panel, 'Choose how to start', 'You are a field investigator. Explore the scene and link evidence to support a finding.');
+      add(panel, el('p', 'Bạn là điều tra viên. Bắt đầu có hướng dẫn ngay trong H1.', 'muted'));
+      const actions = el('div', undefined, 'actions start-actions');
+      add(actions, button('Start guided play · Chơi có hướng dẫn', () => start('preview'), 'primary'));
       const play = button('Classroom play', () => start('classroom')); play.disabled = !approved;
-      add(actions, play); add(panel, actions);
+      const desk = button('Teacher desk', () => {
+        $('teacher').open = true; $('teacher').scrollIntoView(); $('teacher').querySelector('summary').focus();
+      });
+      add(actions, play, desk); add(panel, actions);
       if (!approved) {
-        add(panel, el('p', 'Classroom play requires local teacher confirmation. Open the teacher desk below.', 'notice'),
-          button('Open teacher desk', () => { $('teacher').open = true; $('teacher').scrollIntoView(); }));
+        add(panel, el('p', 'Classroom play requires local teacher confirmation. Use Teacher desk to review the content.', 'notice'));
       }
+      add(panel, dossierBoard(0));
     } else if (s.phase === 'briefing') {
-      heading(panel, 'Open the first dossier', 'Mission control · Review the four files in sequence. No time limit.');
+      heading(panel, 'Open the first dossier', 'You are the investigator. H1 will guide you through the real task. No time limit.');
       add(panel, dossierBoard(0));
       add(panel, actionButton('Begin investigation', 'start', 'primary'));
     } else if (s.phase === 'editing') {
       const d = content.cases[s.index];
       heading(panel, d.id + ' · ' + d.title, d.titleVi);
+      if (s.index === 1 && active.guide.status === 'completed')
+        add(panel, el('p', 'H1 guide completed. You can reopen help at any time.', 'notice'));
+      guidePanel(panel);
       add(panel, el('p', d.scenario, 'mission-text'), scene(d, s));
       const strip = el('div', undefined, 'mission-tools');
       const hint = button(hintCase === d.id ? 'Hide hint' : 'Need a hint?', () => {
@@ -271,9 +330,10 @@
       const layout = el('div', undefined, 'layout'), evidence = el('section', undefined, 'box'), finding = el('section', undefined, 'box');
       add(evidence, el('span', '01 · EXPLORE', 'eyebrow'), el('h3', 'Evidence drawer'),
         el('p', 'Open a card to read its source. Link it using a button or drag it to a slot.', 'meta'));
+      nearbyCue(evidence, 'card', 'read', 'link');
       const cards = el('div', undefined, 'cards');
       for (const id of d.cards) {
-        const b = actionButton('', 'inspect-' + id, 'evidence-card');
+        const b = highlight(highlight(actionButton('', 'inspect-' + id, 'evidence-card', 'card'), 'card'), 'link');
         add(b, art('clue-' + clueIcon(id)), el('span', (s.seen.includes(id) ? '✓ ' : '') + id));
         b.setAttribute('aria-pressed', String(s.openCard === id));
         if (s.seen.includes(id)) {
@@ -286,18 +346,22 @@
       if (s.openCard) {
         const c = content.cards[s.openCard], detail = el('div', undefined, 'card-detail');
         add(detail, el('span', 'SOURCE PARAPHRASE', 'eyebrow'), el('b', c.id), el('p', c.text), el('p', locationText(c), 'meta'));
+        if (guidedStep('read')) add(detail, highlight(button('I read the source · Continue', () => {
+          active.guide = { ...active.guide, step: 'choose' }; saveGuide(); render('guide-read');
+        }, 'primary'), 'read'));
         d.slots.forEach((slot, i) => {
           const id = 'link-' + i + '-' + c.id;
-          const b = actionButton('Link to ' + slot, id); b.disabled = !isLegal(api, id);
+          const b = highlight(actionButton('Link to ' + slot, id), 'link'); b.disabled = !isLegal(api, id);
           add(detail, b);
         });
         add(evidence, detail);
       }
       add(finding, el('span', '02 · CONNECT', 'eyebrow'), el('h3', 'Evidence board'),
         el('p', '1 · Choose the classification or main idea.', 'meta'));
+      nearbyCue(finding, 'choose', 'link', 'submit');
       const choices = el('div', undefined, 'choices');
       for (const [id, label] of d.options) {
-        const b = actionButton('', 'classify-' + id, 'finding-choice');
+        const b = highlight(actionButton('', 'classify-' + id, 'finding-choice'), 'choose');
         if (optionArt[id]) {
           const pictures = el('span', undefined, 'choice-art');
           for (const icon of optionArt[id].split(' ')) add(pictures, art('clue-' + icon));
@@ -317,21 +381,37 @@
         });
         add(finding, target);
       });
-      const submit = actionButton('Submit finding', 'submit', 'primary'); submit.disabled = !isLegal(api, 'submit');
+      const submit = highlight(actionButton('Submit finding', 'submit', 'primary'), 'submit'); submit.disabled = !isLegal(api, 'submit');
       add(finding, add(el('div', undefined, 'actions'), submit));
+      add(finding, el('p', (s.choice ? '✓ Finding selected' : 'Finding needed') + ' · ' +
+        s.links.filter(Boolean).length + ' / ' + d.slots.length + ' links · ' +
+        (isLegal(api, 'submit') ? 'Ready to submit' : 'Select a finding and fill every slot to submit'), 'meta'));
       add(layout, evidence, finding); add(panel, layout);
     } else if (s.phase === 'feedback') {
       const d = content.cases[s.index], f = s.feedback;
       heading(panel, f.correct ? 'Finding supported' : 'Review your finding', d.id + ' · Submission feedback');
+      guidePanel(panel);
       const box = el('div', undefined, 'feedback' + (f.correct ? ' good' : ''));
       if (f.correct) add(box, el('span', 'FILE SUPPORTED', 'stamp'));
       add(box, el('b', 'Classification · ' + (f.classification ? 'Correct' : 'Needs revision')));
-      if (!f.classification) add(box, el('p', d.hints[0], 'error'));
+      if (!f.classification) {
+        let explanation = d.hints[0];
+        if (d.id === 'H1') {
+          const reasons = {
+            natural: 'Natural alone leaves out the old temple.',
+            cultural: 'Cultural alone leaves out the natural landscape.',
+            insufficient: 'The scene describes both a landscape and a temple, so there is evidence to classify.',
+          };
+          explanation = reasons[s.choice] + ' ' + explanation;
+        }
+        add(box, el('p', explanation, 'error'));
+      }
       f.slots.forEach((ok, i) => {
         add(box, el('p', d.slots[i] + ' · ' + (ok ? 'Linked correctly' : 'Needs revision'), ok ? '' : 'error'));
         if (!ok) {
           const card = content.cards[s.links[i]];
-          add(box, el('p', card.id + ' describes ' + card.section + '. ' + d.hints[1]),
+          add(box, el('p', card.id + ' says: ' + card.text),
+            el('p', (d.id === 'H1' ? 'This slot asks for the general rule, so a place or example alone does not establish it. ' : '') + d.hints[1]),
             el('p', locationText(card), 'meta'));
         }
         if (ok) add(box, el('p', s.links[i] + ' · ' + content.cards[s.links[i]].text, 'meta'));
@@ -341,7 +421,9 @@
         for (const id of s.links) add(box, el('p', id + ' · ' + locationText(content.cards[id]), 'meta'));
       }
       add(panel, box, el('p', 'First-pass points for this dossier: ' + s.submissions.find(x => x.caseId === d.id).firstScore + ' / 25'));
-      add(panel, f.correct ? actionButton('Continue', 'next', 'primary') : actionButton('Revise finding', 'edit', 'primary'));
+      const next = f.correct ? actionButton(guidedStep('feedback') ? 'Finish H1 guide and continue' : 'Continue', 'next', 'primary') :
+        actionButton('Revise finding', 'edit', 'primary');
+      add(panel, highlight(next, 'feedback'));
     } else if (s.phase === 'completed') {
       heading(panel, 'Investigation report', 'All four dossiers have a supported finding.');
       add(panel, el('span', 'INVESTIGATION COMPLETE', 'stamp'), dossierBoard(4, true));
@@ -360,7 +442,15 @@
     }
     if (active && s.phase !== 'completed') add(panel, add(el('div', undefined, 'actions'),
       button('End attempt / restart', restart)));
-    if (focusAction) {
+    for (const b of panel.querySelectorAll('[data-action]')) {
+      if (!training.allows(active?.guide, b.dataset.action, b.dataset.origin, s)) b.disabled = true;
+    }
+    if (focusAction === 'start' && guidedStep('scene')) {
+      const h = panel.querySelector('h2'); h.focus(); h.scrollIntoView({ block: 'start' });
+    } else if (focusAction && guidedStep(active?.guide?.step)) {
+      const target = panel.querySelector('[data-guide-target]:not(:disabled)');
+      if (target) { target.focus({ preventScroll: true }); target.scrollIntoView({ block: 'nearest' }); }
+    } else if (focusAction) {
       const target = [...panel.querySelectorAll('[data-action]')].find(b => b.dataset.action === focusAction && !b.disabled);
       (target || panel.querySelector('h2'))?.focus({ preventScroll: Boolean(target) });
       announce(s.phase === 'feedback' ? (s.feedback.correct ? 'Finding supported' : 'Revision needed') : s.phase);

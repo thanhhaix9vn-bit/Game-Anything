@@ -5,11 +5,17 @@ and select **Heritage Dossier** in GameHub. No account or external service is re
 For direct play, serve `games/heritage-dossier` with a local static server and open
 `game/index.html`. Use localhost for browser cryptography and local confirmation.
 
-Choose **Teacher preview · Xem thử** to play immediately. First-time players see a
-short interactive practice. **How to play** reopens it at any time. Select a scene
-marker or evidence card, read its source location, choose a finding and link inspected
-cards to the board. Drag cards on desktop or use the link buttons on any device.
-Hints are available in each dossier. Revise after feedback until the file is supported.
+Choose **Start guided play · Chơi có hướng dẫn** for a preview with guidance
+inside the real H1 task. Select **Begin investigation**, inspect a scene marker,
+open a source card, read its location, choose a finding and link evidence.
+The guide highlights the next controls. Use **Pause guide** or **Skip guide**
+to play freely. **How to play** opens help at any time. Closing help does not
+complete the guide. Resume it from H1 while it is still applicable.
+
+**Classroom play** becomes available after local teacher confirmation in
+**Teacher desk**. It also starts with the H1 guide. Use the link buttons on any
+device or drag inspected cards on desktop. Hints are available in each dossier.
+Revise after feedback until the file is supported.
 The first submission sets the score; later corrections do not change it.
 
 **Classroom play** requires local teacher self-confirmation for the current content
@@ -24,10 +30,15 @@ can be altered or cleared. Results are client-reported and do not establish mast
 ## Tests
 
 ```text
-node --test games/heritage-dossier/tests/rules.test.mjs
+node --test games/heritage-dossier/tests/rules.test.mjs games/heritage-dossier/tests/first-guide.test.mjs
 node games/heritage-dossier/tests/browser.mjs
 ```
 
 The browser test uses the existing Playwright dependency and installed Chrome.
-Set `G1_SCREENSHOTS=1` to refresh screenshots in `evidence/`. On PowerShell use
+Set `G1_SCREENSHOTS=1` to refresh first-player screenshots in `evidence/`. On PowerShell use
 `$env:G1_SCREENSHOTS='1'; node games/heritage-dossier/tests/browser.mjs`.
+
+Guide status is a session preference stored separately from attempt history.
+Reload and resume on the same tab to retain it. If the preference is unavailable
+in another tab, the guide is paused until resumed. Completion requires finishing
+the guided H1 feedback step. Skipping or closing help never awards completion.

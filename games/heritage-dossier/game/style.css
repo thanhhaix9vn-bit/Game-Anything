@@ -63,6 +63,8 @@ footer{font-size:.8rem;color:var(--muted);text-align:center;margin-top:1.4rem}
 .hero-art{height:100%;min-height:180px}
 .hero-tag{margin-top:.6rem;border:1px solid #a58a59;color:#f0ce90;border-radius:4px;padding:.25rem .5rem}
 body[data-phase=editing] .hero,body[data-phase=feedback] .hero,body[data-phase=completed] .hero{display:none}
+body[data-phase=home] .meter,body[data-phase=home] #storage-note{display:none}
+.start-actions .primary{min-height:48px}
 .dossier-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem;margin:1rem 0}
 .file-tile{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--paper);min-width:0}
 .file-tile .clue-art{width:100%;height:84px;display:block;object-fit:cover;background:#83a695}
@@ -98,6 +100,15 @@ dialog::backdrop{background:#122d34a8}.guide-top{margin-bottom:.6rem}
 .teacher-file{border:1px solid var(--line);border-radius:8px;padding:.8rem;margin:.7rem 0}
 .teacher-file>.clue-art{width:74px;float:right;border-radius:5px}
 .teacher-logic{margin:.8rem 0}.teacher-logic summary{font-weight:650}
+.guide-panel{border:1px solid #b38b49;border-left:5px solid var(--gold);background:#fff5df;
+  border-radius:10px;padding:.8rem 1rem;margin:.7rem 0 1rem}
+.guide-panel h3{margin:.15rem 0 .3rem}.guide-panel p{margin:.25rem 0 .5rem}
+.guide-panel .actions{margin-top:.4rem}.guide-panel button{font-size:.85rem}
+.guide-translation{font-size:.85rem;color:var(--muted)}.guide-translation summary{min-height:28px}
+.guide-target:not(:disabled){outline:3px solid #b77919;outline-offset:2px;box-shadow:0 0 0 5px #f6d98d80}
+.guide-target:focus-visible{outline:3px solid #174f8b;outline-offset:3px}
+.guide-panel .eyebrow{color:#765014}
+.nearby-cue{border-left:3px solid var(--gold);padding:.35rem .55rem;background:#fff5df;font-size:.85rem}
 [hidden]{display:none!important}
 @media(max-width:680px){
  .hero-art{height:125px;min-height:0}

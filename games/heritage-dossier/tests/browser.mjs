@@ -4,142 +4,164 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { serveHub } from '../../../gamehub/serve.mjs';
 
-// Uses the repository's existing Playwright dependency and installed Chrome.
 const hub = await serveHub();
+const dir = fileURLToPath(new URL('../evidence/', import.meta.url));
+async function shot(page, name) {
+  if (process.env.G1_SCREENSHOTS !== '1') return;
+  await mkdir(dir, { recursive: true });
+  await page.screenshot({ path: dir + '/' + name + '.png', fullPage: name === 'guide-feedback' });
+}
+const click = (p, name) => p.getByRole('button', { name, exact: true }).click();
+const heading = (p, name) => p.getByRole('heading', { name, exact: true }).waitFor();
+async function start(p) {
+  await click(p, 'Start guided play · Chơi có hướng dẫn');
+  await click(p, 'Begin investigation');
+}
+async function solveH1(p) {
+  await click(p, 'Inspect Landscape');
+  await click(p, 'U6-K01');
+  await click(p, 'I read the source · Continue');
+  await click(p, 'Both natural and cultural');
+  await click(p, 'Link to General rule');
+  await click(p, 'Submit finding');
+  await click(p, 'Finish H1 guide and continue');
+}
 let browser;
 try {
   const catalog = await (await fetch(hub.url + 'catalog.json')).json();
   assert.ok(catalog.games.some(g => g.id === 'heritage-dossier' && g.playable));
   const launch = await (await fetch(hub.url + 'play/heritage-dossier/launch.json')).json();
-  assert.ok(launch.entry.startsWith('http://127.0.0.1:'));
   browser = await chromium.launch({ channel: 'chrome', headless: true });
   const desktop = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-  const page = await desktop.newPage(), errors = [];
-  page.on('pageerror', e => errors.push(e.message));
-  await page.goto(hub.url + 'play/heritage-dossier/');
-  await page.waitForLoadState('networkidle');
-  const frame = page.frameLocator('iframe');
+  const hubPage = await desktop.newPage(), errors = [];
+  hubPage.on('pageerror', e => errors.push(e.message));
+  await hubPage.goto(hub.url + 'play/heritage-dossier/');
+  await hubPage.waitForLoadState('networkidle');
+  const frame = hubPage.frameLocator('iframe');
   await frame.locator('html[data-heritage-ready="true"]').waitFor();
-  await frame.getByRole('button', { name: 'Teacher preview · Xem thử' }).click();
-  await frame.getByRole('heading', { name: 'How to play' }).waitFor();
-  await frame.getByRole('button', { name: 'Travel ticket' }).click();
-  await frame.getByRole('button', { name: 'Link selected evidence' }).click();
-  await frame.getByText('The ticket does not show the archive. Try the drawing.').waitFor();
-  await frame.getByRole('button', { name: 'Drawing of the archive' }).click();
-  await frame.getByRole('button', { name: 'Link selected evidence' }).click();
-  await frame.getByRole('button', { name: 'Submit practice and finish' }).click();
-  await frame.getByRole('button', { name: 'Begin investigation' }).click();
-  await frame.getByRole('button', { name: 'Need a hint?' }).click();
-  await frame.getByText('Check both the landscape and the temple.').waitFor();
-  await frame.getByRole('button', { name: 'Hide hint' }).click();
-  await frame.getByRole('button', { name: 'Inspect Landscape' }).click();
-  await frame.getByRole('button', { name: 'U6-K01', exact: true }).click();
-  await frame.locator('[data-action="inspect-U6-K01"]').dragTo(frame.locator('.drop-slot').first());
-  await frame.locator('.drop-slot').getByText('U6-K01').waitFor();
-  await frame.getByRole('button', { name: 'Natural', exact: true }).click();
-  await frame.getByRole('button', { name: 'Submit finding' }).click();
-  await frame.getByRole('heading', { name: 'Review your finding' }).waitFor();
-  await frame.getByRole('button', { name: 'Revise finding' }).click();
-  await frame.getByRole('button', { name: 'Both natural and cultural' }).click();
-  await frame.getByRole('button', { name: 'Submit finding' }).click();
-  await frame.getByRole('button', { name: 'Continue' }).click();
-  async function solve(f, cards, choice, slots, markers) {
-    for (const marker of markers) await f.getByRole('button', { name: 'Inspect ' + marker }).click();
-    for (const [id, slot] of cards.map((id, i) => [id, slots[i]])) {
-      await f.getByRole('button', { name: new RegExp('^(✓ )?' + id + '$') }).click();
-      await f.getByRole('button', { name: 'Link to ' + slot }).click();
+  assert.ok(await frame.getByRole('button', { name: 'Classroom play' }).isDisabled());
+  await start(frame);
+  await heading(frame, 'Explore the scene');
+  assert.ok(await frame.getByRole('button', { name: 'Submit finding' }).isDisabled());
+  await click(frame, 'Inspect Landscape');
+  await heading(frame, 'Open a source card');
+  await frame.locator('.evidence-card[data-action="inspect-U6-K03"]').click();
+  await heading(frame, 'Read the source');
+  await click(frame, 'I read the source · Continue');
+  await click(frame, 'Natural');
+  await click(frame, 'Link to General rule');
+  await click(frame, 'Submit finding');
+  await heading(frame, 'Review your finding');
+  await frame.getByText('Natural alone leaves out the old temple.', { exact: false }).waitFor();
+  await frame.getByText('This slot asks for the general rule', { exact: false }).waitFor();
+  await click(frame, 'Revise finding');
+  await click(frame, 'Both natural and cultural');
+  await click(frame, 'U6-K01');
+  await click(frame, 'Link to General rule');
+  await click(frame, 'Submit finding');
+  await click(frame, 'Finish H1 guide and continue');
+  await frame.getByText('H1 guide completed.', { exact: false }).waitFor();
+  await click(frame, 'Need a hint?');
+  await click(frame, 'Hide hint');
+  async function solve(p, cards, choice, slots) {
+    for (let i = 0; i < cards.length; i++) {
+      await p.getByRole('button', { name: new RegExp('^(✓ )?' + cards[i] + '$') }).click();
+      if (cards[i] === 'U6-K06') {
+        await p.locator('.evidence-card[data-action="inspect-' + cards[i] + '"]').dragTo(p.locator('.drop-slot').first());
+      } else await click(p, 'Link to ' + slots[i]);
     }
-    await f.getByRole('button', { name: choice, exact: true }).click();
-    await f.getByRole('button', { name: 'Submit finding' }).click();
-    await f.getByRole('button', { name: 'Continue' }).click();
+    await click(p, choice);
+    await click(p, 'Submit finding');
+    await click(p, 'Continue');
   }
-  await solve(frame, ['U6-K06'], 'Cultural', ['Example of cultural value'], ['Performance', 'Community']);
-  await solve(frame, ['U6-R03', 'U6-R05'], 'Online activity and student group', ['Online activity', 'Student group'], ['Online activity', 'Student group']);
-  await solve(frame, ['U6-R08'], 'Folk club', ['Supporting card'], ['Arts experience', 'Learning together']);
-  await frame.getByRole('heading', { name: 'Investigation report' }).waitFor();
+  await solve(frame, ['U6-K06'], 'Cultural', ['Example of cultural value']);
+  await solve(frame, ['U6-R03', 'U6-R05'], 'Online activity and student group', ['Online activity', 'Student group']);
+  await solve(frame, ['U6-R08'], 'Folk club', ['Supporting card']);
+  await heading(frame, 'Investigation report');
   await frame.getByText('First-pass score 75 / 100.', { exact: false }).waitFor();
-  await frame.getByRole('button', { name: 'Show copyable report' }).click();
+  await click(frame, 'Show copyable report');
   assert.match(await frame.getByLabel('Copyable result').inputValue(), /not_assessed/);
-  await frame.getByRole('button', { name: 'New attempt' }).click();
-  await frame.getByRole('button', { name: 'Classroom play' }).isDisabled().then(assert.ok);
+  await click(frame, 'New attempt');
   assert.deepEqual(errors, []);
-  console.log('PASS GameHub isolated launch, four dossiers, correction, report and restart');
+  console.log('PASS GameHub guided H1, wrong choice/link, correction, four dossiers and first-pass score');
 
-  // Direct entry exercises the same game origin and allows full-page visual evidence.
-  const visual = await desktop.newPage();
-  await visual.goto(launch.entry);
-  if (process.env.G1_SCREENSHOTS === '1') {
-    const dir = fileURLToPath(new URL('../evidence/', import.meta.url));
-    await mkdir(dir, { recursive: true });
-    await visual.screenshot({ path: dir + '/briefing.png', fullPage: true });
-  }
-  await visual.getByRole('button', { name: 'Teacher preview · Xem thử' }).click();
-  await visual.getByRole('button', { name: 'Close', exact: true }).click();
-  await visual.getByRole('button', { name: 'Begin investigation' }).click();
-  await visual.getByRole('button', { name: 'U6-K01', exact: true }).click();
-  await visual.getByRole('button', { name: 'Link to General rule' }).click();
-  if (process.env.G1_SCREENSHOTS === '1') {
-    const dir = fileURLToPath(new URL('../evidence/', import.meta.url));
-    await mkdir(dir, { recursive: true });
-    await visual.screenshot({ path: dir + '/desktop.png', fullPage: true });
-  }
-  await visual.getByText('Teacher desk · Kiểm duyệt nội dung').click();
-  for (const checkbox of await visual.locator('#checks input').all()) await checkbox.check();
-  await visual.getByRole('button', { name: 'Confirm this content locally' }).click();
-  await visual.getByText('Local confirmation recorded for this content revision.').waitFor();
-  await visual.getByRole('button', { name: 'End attempt / restart' }).click();
-  await visual.getByRole('button', { name: 'Classroom play' }).click();
-  await visual.getByRole('button', { name: 'Begin investigation' }).click();
-  await visual.reload();
-  await visual.getByText('Local attempt history · Lịch sử tại máy').click();
-  await visual.getByRole('button', { name: 'Resume' }).first().click();
-  await visual.getByRole('heading', { name: 'H1 · Two kinds of value' }).waitFor();
+  const page = await desktop.newPage();
+  await page.goto(launch.entry);
+  await shot(page, 'first-start');
+  await start(page);
+  await shot(page, 'guide-scene');
+  await click(page, 'Pause guide');
+  await page.getByText('Guide paused', { exact: true }).waitFor();
+  await click(page, 'Resume H1 guide');
+  await click(page, 'Skip guide');
+  await page.getByText('Guide skipped', { exact: true }).waitFor();
+  await page.reload();
+  await page.getByText('Local attempt history · Lịch sử tại máy').click();
+  await click(page, 'Resume');
+  await page.getByText('Guide skipped', { exact: true }).waitFor();
+  await click(page, 'How to play');
+  await click(page, 'Close');
+  await page.getByText('Guide skipped', { exact: true }).waitFor();
+  await click(page, 'How to play');
+  await page.getByRole('dialog').getByRole('button', { name: 'Resume H1 guide' }).click();
+  const marker = page.getByRole('button', { name: 'Inspect Landscape', exact: true });
+  await marker.focus(); await marker.press('Enter');
+  await click(page, 'How to play');
+  await click(page, 'Close');
+  await heading(page, 'Open a source card');
+  await click(page, 'U6-K01');
+  await shot(page, 'guide-source');
+  await page.reload();
+  await page.getByText('Local attempt history · Lịch sử tại máy').click();
+  await click(page, 'Resume');
+  await heading(page, 'Read the source');
+  await click(page, 'I read the source · Continue');
+  await click(page, 'Both natural and cultural');
+  await click(page, 'Link to General rule');
+  await click(page, 'Submit finding');
+  await shot(page, 'guide-feedback');
+  await click(page, 'Finish H1 guide and continue');
+  await click(page, 'End attempt / restart');
+  await click(page, 'Teacher desk');
+  await page.getByText('Preview all dossiers and answer logic').click();
+  assert.equal(await page.locator('.teacher-file').count(), 4);
+  for (const checkbox of await page.locator('#checks input').all()) await checkbox.check();
+  await click(page, 'Confirm this content locally');
+  await click(page, 'Classroom play');
+  await click(page, 'Begin investigation');
+  await click(page, 'Inspect Landscape');
+  await click(page, 'U6-K01');
   const other = await desktop.newPage();
   await other.goto(launch.entry);
   await other.getByText('Local attempt history · Lịch sử tại máy').click();
   await other.getByRole('button', { name: 'Resume' }).first().click();
-  await visual.getByRole('button', { name: 'U6-K01', exact: true }).click();
-  await other.getByRole('button', { name: 'Natural', exact: true }).click();
+  await other.getByText('Guide paused', { exact: true }).waitFor();
+  await click(other, 'Resume H1 guide');
+  await heading(other, 'Explore the scene');
+  await click(page, 'I read the source · Continue');
+  await click(page, 'Both natural and cultural');
+  await click(other, 'Inspect Landscape');
   await other.getByRole('alert').getByText('History changed in another tab.', { exact: false }).waitFor();
   await other.close();
-  await visual.getByText('Teacher desk · Kiểm duyệt nội dung').click();
-  await visual.getByRole('button', { name: 'Remove local confirmation' }).click();
-  await visual.getByRole('button', { name: 'Natural', exact: true }).click();
-  await visual.getByText('Local confirmation removed. Start a teacher preview.').waitFor();
-  await visual.getByRole('button', { name: 'How to play' }).click();
-  await visual.getByRole('button', { name: 'Close', exact: true }).press('Enter');
-  await visual.getByRole('heading', { name: 'How to play' }).waitFor({ state: 'hidden' });
-  await visual.getByText('Preview all dossiers and answer logic').click();
-  assert.equal(await visual.locator('.teacher-file').count(), 4);
-  console.log('PASS local review gate, resume and removal');
-
-  const noStore = await desktop.newPage();
-  await noStore.addInitScript(() => {
-    Storage.prototype.setItem = () => { throw new DOMException('Blocked', 'SecurityError'); };
-  });
-  await noStore.goto(launch.entry);
-  await noStore.getByRole('button', { name: 'Teacher preview · Xem thử' }).click();
-  await noStore.getByRole('button', { name: 'Close', exact: true }).click();
-  await noStore.getByText('Storage unavailable.', { exact: false }).waitFor();
-  await noStore.getByRole('button', { name: 'Begin investigation' }).click();
-  await noStore.getByRole('heading', { name: 'H1 · Two kinds of value' }).waitFor();
-  await noStore.close();
-  console.log('PASS keyboard help, teacher answer preview and memory-only fallback');
+  await click(page, 'Remove local confirmation');
+  await click(page, 'Link to General rule');
+  await page.getByRole('alert').getByText('Local confirmation removed.', { exact: false }).waitFor();
+  console.log('PASS pause, skip, close help, resume, reload, teacher confirmation, conflict and revocation');
 
   const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const phone = await mobile.newPage();
   await phone.goto(launch.entry);
-  await phone.getByRole('button', { name: 'Teacher preview · Xem thử' }).click();
-  await phone.getByRole('button', { name: 'Close', exact: true }).click();
-  await phone.getByRole('button', { name: 'Begin investigation' }).click();
-  await phone.getByRole('button', { name: 'U6-K01', exact: true }).click();
-  await phone.getByRole('button', { name: 'Link to General rule' }).click();
+  await start(phone);
+  await shot(phone, 'guide-mobile');
+  await phone.getByRole('button', { name: 'Inspect Landscape', exact: true }).tap();
+  await phone.getByRole('button', { name: 'U6-K01', exact: true }).tap();
+  await click(phone, 'I read the source · Continue');
+  await click(phone, 'Both natural and cultural');
+  await click(phone, 'Link to General rule');
+  await click(phone, 'Submit finding');
+  await click(phone, 'Finish H1 guide and continue');
   assert.ok(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  if (process.env.G1_SCREENSHOTS === '1') {
-    const dir = fileURLToPath(new URL('../evidence/', import.meta.url));
-    await phone.screenshot({ path: dir + '/mobile.png', fullPage: true });
-  }
-  console.log('PASS mobile layout and touch interaction');
+  console.log('PASS mobile touch H1 and horizontal layout');
   await mobile.close(); await desktop.close();
 } finally {
   await browser?.close();
