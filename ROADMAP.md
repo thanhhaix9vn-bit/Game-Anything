@@ -1,76 +1,63 @@
+
 # Roadmap
 
 This roadmap is a staged planning baseline, not authorization to implement every item. Each phase must be refined into tasks with acceptance criteria before coding begins.
 
 ## Phase 0 — Verify the current foundation and finalize the MVP
 
-**Status:** In progress
+**Status:** Technical survey complete; owner decisions and runtime validation pending.
 
 - [x] Establish product direction and project-control documents.
 - [x] Complete a first-pass educational source pilot: Grade 11 Global Success Unit 6 knowledge map with printed-page and PDF-page provenance.
-- [ ] Confirm the Codex current-HEAD repository survey report is committed and pushed.
-- [ ] Run the Unit 6 knowledge-to-schema technical spike defined in docs/tasks/SPIKE_U6_KNOWLEDGE_SCHEMA.md.
-- [ ] Inspect the current repository HEAD and working tree.
-- [ ] Revalidate the earlier survey's findings against current code.
-- [ ] Map existing harness, game schemas, knowledge/source validation, templates, GameHub, and extension points.
-- [ ] Identify the smallest safe integration boundary for educational modules.
+- [x] Inspect the current repository HEAD and working tree.
+- [x] Revalidate the earlier survey's findings against current code.
+- [x] Map existing harness, game schemas, knowledge/source validation, templates, GameHub and extension points.
+- [x] Identify the smallest safe integration boundary for educational modules.
+- [x] Evaluate and recommend candidate templates based on actual code and educational fit. Final selection remains open.
+- [x] Document the Phase 0 technical survey and its test limitations.
+- [ ] Run the Unit 6 knowledge-to-schema technical spike defined in `docs/tasks/SPIKE_U6_KNOWLEDGE_SCHEMA.md`.
+- [ ] Follow up on Windows test environment issues.
 - [ ] Decide initial document formats and local/cloud processing boundaries.
-- [ ] Decide AI provider configuration, credential handling, privacy, and cost controls.
-- [ ] Select two or three suitable existing game templates based on actual code and educational fit.
+- [ ] Decide AI provider configuration, credential handling, privacy and cost controls.
 - [ ] Define MVP acceptance criteria and a demonstrable end-to-end lesson.
 
-**Exit criteria:** A technically grounded MVP specification with verified integration points, architecture, data model, risks, and testable acceptance criteria is approved by the project owner.
+**Exit criteria:** A technically grounded MVP specification with verified integration points, architecture, data model, risks and testable acceptance criteria is approved by the project owner.
+
+See [the Phase 0 survey](docs/reports/PHASE_0_CURRENT_REPOSITORY_SURVEY.md) for evidence, test results and open decisions. D-007 and D-008 remain open. Phase 1 has not started.
 
 ## Phase 1 — Minimal material-to-game workflow
 
-**Status:** Planned; scope not yet frozen
+**Status:** Planned; scope not yet frozen.
 
-Candidate capabilities, subject to Phase 0 decisions:
+- [ ] Define the minimum supported material input.
+- [ ] Build a traceable educational knowledge representation.
+- [ ] Connect the education adapter to the existing game-generation foundation.
+- [ ] Generate one playable educational game using a selected template.
+- [ ] Provide a teacher review and approval step.
+- [ ] Demonstrate the complete workflow with the Unit 6 pilot.
 
-- Import a small set of supported educational document formats.
-- Preserve the original file and normalize extracted text with source locations.
-- Extract structured knowledge with evidence references and uncertainty markers.
-- Let a teacher inspect and correct extracted knowledge.
-- Recommend a game format using explicit lesson/game suitability criteria.
-- Generate a playable game using existing Game-Anything capabilities through a controlled adapter.
-- Validate source references and game behavior.
-- Provide teacher playtesting, approval, and a basic publication path.
+**Exit criteria:** A teacher can provide a supported learning material, inspect traceable extracted knowledge, generate and play a game, review it and approve it for publication.
 
-**Exit criteria:** A teacher can take one supported learning document through extraction, review, game generation, playtesting, approval, and browser play without manually editing generated source code.
+## Phase 2 — Document quality and authoring improvements
 
-## Phase 2 — Improve document understanding and educational quality
+**Status:** Deferred until Phase 1 is validated.
 
-**Status:** Planned
-
-Potential additions:
-
-- Scanned PDF and OCR support.
-- Better extraction of tables, equations, diagrams, and image-based content.
-- More game genres and richer lesson structures.
-- Stronger checks for conditions, exceptions, units, misconceptions, and multi-step reasoning.
-- Version history for source materials, extracted knowledge, and review decisions.
-
-**Exit criteria:** Expanded document types and game mechanics meet explicit quality and traceability tests.
+- [ ] Improve support for additional document formats.
+- [ ] Improve extraction quality and source-location accuracy.
+- [ ] Improve teacher editing and correction workflows.
+- [ ] Expand game-template coverage based on classroom testing.
 
 ## Phase 3 — Classroom workflow
 
-**Status:** Deferred
+**Status:** Deferred.
 
-Potential additions:
+- [ ] Explore class and student access workflows.
+- [ ] Explore learning progress and activity records.
+- [ ] Define privacy and data-retention requirements before implementation.
 
-- Teacher and student roles.
-- Classes, assignments, and access controls.
-- Student progress and learning-event records.
-- Basic class-level reports.
+## Scope boundaries
 
-**Exit criteria:** Classroom features are introduced only after the material-to-game workflow is stable and privacy requirements are defined.
-
-## Delivery rules for every phase
-
-- Break work into small, independently reviewable tasks.
-- State the exact files/modules expected to change before implementation.
-- Define acceptance criteria and tests before coding.
-- Preserve existing Game-Anything behavior unless a change is explicitly justified.
-- Record architectural decisions in DECISIONS.md.
-- Update PROJECT_STATUS.md after each completed task.
-- Do not mark a task complete without reporting checks actually run.
+- Do not rewrite the existing game engine.
+- Do not upload textbook PDFs or page images to GitHub.
+- Do not start implementation before the project owner approves Phase 0 decisions.
+- Do not treat planned phases as authorization to implement them.
