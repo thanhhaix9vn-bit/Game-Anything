@@ -5,7 +5,7 @@ This roadmap is a staged planning baseline, not authorization to implement every
 
 ## Phase 0 — Verify the current foundation and finalize the MVP
 
-**Status:** Technical survey complete; owner decisions and runtime validation pending.
+**Status:** Technical survey and Unit 6 schema spike complete; owner decisions and runtime validation pending.
 
 - [x] Establish product direction and project-control documents.
 - [x] Complete a first-pass educational source pilot: Grade 11 Global Success Unit 6 knowledge map with printed-page and PDF-page provenance.
@@ -15,7 +15,7 @@ This roadmap is a staged planning baseline, not authorization to implement every
 - [x] Identify the smallest safe integration boundary for educational modules.
 - [x] Evaluate and recommend candidate templates based on actual code and educational fit. Final selection remains open.
 - [x] Document the Phase 0 technical survey and its test limitations.
-- [ ] Run the Unit 6 knowledge-to-schema technical spike defined in `docs/tasks/SPIKE_U6_KNOWLEDGE_SCHEMA.md`.
+- [x] Run the Unit 6 knowledge-to-schema technical spike defined in `docs/tasks/SPIKE_U6_KNOWLEDGE_SCHEMA.md`.
 - [ ] Follow up on Windows test environment issues.
 - [ ] Decide initial document formats and local/cloud processing boundaries.
 - [ ] Decide AI provider configuration, credential handling, privacy and cost controls.
@@ -23,7 +23,7 @@ This roadmap is a staged planning baseline, not authorization to implement every
 
 **Exit criteria:** A technically grounded MVP specification with verified integration points, architecture, data model, risks and testable acceptance criteria is approved by the project owner.
 
-See [the Phase 0 survey](docs/reports/PHASE_0_CURRENT_REPOSITORY_SURVEY.md) for evidence, test results and open decisions. D-007 and D-008 remain open. Phase 1 has not started.
+See [the Phase 0 survey](docs/reports/PHASE_0_CURRENT_REPOSITORY_SURVEY.md) and [Unit 6 schema spike](docs/reports/SPIKE_U6_KNOWLEDGE_SCHEMA.md) for evidence, test results and open decisions. The next proposed task is a standalone mapping adapter with focused tests, subject to owner approval. D-007 and D-008 remain open. Phase 1 has not started.
 
 ## Phase 1 — Minimal material-to-game workflow
 
