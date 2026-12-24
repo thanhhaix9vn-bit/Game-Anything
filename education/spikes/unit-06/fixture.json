@@ -1,0 +1,86 @@
+{
+  "fixtureNotice": "Synthetic test data only. No textbook passages or verified real-world claims.",
+  "sources": [
+    {
+      "id": "synthetic-public",
+      "publisher": "Synthetic fixture author",
+      "version": "fixture-1",
+      "summary": "Invented learning scenario for mapping tests",
+      "scope": "public",
+      "url": "https://example.org/synthetic-learning-fixture"
+    },
+    {
+      "id": "synthetic-private",
+      "publisher": "Synthetic fixture author",
+      "version": "fixture-1",
+      "summary": "Invented restricted learning scenario",
+      "scope": "private",
+      "file": "design/sources/synthetic-private.txt"
+    }
+  ],
+  "records": [
+    {
+      "id": "U6-K01",
+      "origin": "textbook_evidence",
+      "statement": "In the invented exercise, a dual garden has two marked zones.",
+      "kind": "fact",
+      "role": "background",
+      "boundary": "simplified",
+      "boundaryNote": "Only the invented exercise is described.",
+      "sourceId": "synthetic-public",
+      "location": { "printedPage": 12, "pdfPage": 14, "section": "Garden exercise", "paragraph": "A" },
+      "evidenceStatus": "textbook_page_reviewed",
+      "teacherReview": { "status": "pending" },
+      "sourceReview": { "status": "pending" }
+    },
+    {
+      "id": "U6-R01",
+      "origin": "textbook_evidence",
+      "statement": "The invented exercise offers a sign-making activity for visitors.",
+      "kind": "fact",
+      "role": "background",
+      "boundary": "simplified",
+      "boundaryNote": "Only the invented exercise is described.",
+      "sourceId": "synthetic-private",
+      "location": { "printedPage": 13, "pdfPage": 15, "section": "Activity", "task": "2" },
+      "evidenceStatus": "textbook_page_reviewed",
+      "teacherReview": { "status": "pending" },
+      "sourceReview": { "status": "pending" }
+    },
+    {
+      "id": "U6-L03",
+      "origin": "textbook_evidence",
+      "statement": "The invented listening task asks learners to complete a note frame.",
+      "kind": "fact",
+      "role": "background",
+      "boundary": "simplified",
+      "boundaryNote": "The missing recording is not transcribed.",
+      "sourceId": "synthetic-public",
+      "location": { "printedPage": 14, "pdfPage": 16, "section": "Listening", "task": "3" },
+      "evidenceStatus": "audio_or_transcript_pending",
+      "teacherReview": { "status": "pending" },
+      "sourceReview": { "status": "pending" }
+    },
+    {
+      "id": "U6-CL01",
+      "origin": "textbook_evidence",
+      "statement": "A current rule for the invented district would require another source.",
+      "kind": "fact",
+      "role": "background",
+      "boundary": "contested",
+      "sourceId": "synthetic-public",
+      "location": { "printedPage": 15, "pdfPage": 17, "section": "Policy exercise" },
+      "evidenceStatus": "external_source_required",
+      "teacherReview": { "status": "pending" },
+      "sourceReview": { "status": "pending" }
+    },
+    {
+      "id": "U6-D01",
+      "origin": "design_inference",
+      "statement": "The invented game starts with seven tokens.",
+      "knowledgeRefs": ["U6-K01"],
+      "evidenceStatus": "design_inference",
+      "teacherReview": { "status": "pending" }
+    }
+  ]
+}

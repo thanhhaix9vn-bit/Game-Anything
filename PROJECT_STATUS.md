@@ -22,7 +22,7 @@ The project will reuse Game-Anything as its game-generation and runtime foundati
 
 ## Current phase
 
-**Phase 0 — Technical survey and Unit 6 schema spike complete; owner decisions and runtime follow-up pending.**
+**Phase 0 — Technical survey and Unit 6 mapping spike complete; owner decisions and runtime follow-up pending.**
 
 The focused survey of HEAD `70770a5ac92b8bbd2d06257eaac3eaf3d4954c3d` is recorded in [the Phase 0 report](docs/reports/PHASE_0_CURRENT_REPOSITORY_SURVEY.md). It traces the CLI, runtime, templates, source checks, editor and GameHub, and proposes an independent education adapter.
 
@@ -45,6 +45,8 @@ Selected Node tests returned 10 passed and 5 failed on the Windows environment. 
 - The personal fork and upstream remotes were checked on the documentation branch.
 - The Phase 0 technical survey and its test limitations are documented.
 - The Unit 6 knowledge map and completed [schema spike](docs/reports/SPIKE_U6_KNOWLEDGE_SCHEMA.md) are documented. The spike proposes an independent mapping adapter and two template candidates without selecting one.
+- The independent [mapping spike](docs/reports/UNIT_06_MAPPING_SPIKE_IMPLEMENTATION.md) now uses synthetic fixtures and Node tests. It does not generate games or verify textbook content.
+- The [Windows investigation](docs/reports/WINDOWS_RULE_SOURCES_INVESTIGATION.md) identifies a path-casing mismatch in the tested sandbox and symlink permission failures.
 - D-007 and D-008 remain open or proposed as recorded in `DECISIONS.md`.
 - No MVP implementation has started.
 - The local Codex worktree must be checked before further implementation work.
@@ -53,7 +55,7 @@ Selected Node tests returned 10 passed and 5 failed on the Windows environment. 
 
 1. Review the Phase 0 report and its test limitations.
 2. Review the Unit 6 schema spike and its proposed small adapter task.
-3. Resolve source access, teacher-review and provenance conventions before implementing the adapter.
+3. Review the mapping results and resolve source access, teacher-review and provenance conventions before integrating the adapter.
 4. Finalize MVP scope, document formats, AI provider strategy, privacy model and acceptance criteria.
 5. Begin implementation only after owner approval, in small and reviewable increments.
 
@@ -62,6 +64,12 @@ Selected Node tests returned 10 passed and 5 failed on the Windows environment. 
 - Compared knowledge, source registry, evidence checks, content binding and two templates against the Unit 6 map. See the spike report for field mappings and exact file scope of the proposed next task.
 - Focused Node tests: 21 passed, 3 failed in source checks on Windows. Regular-file checks and symlink permissions need follow-up. No browser or end-to-end test was run.
 - Changed documentation only. D-007 and D-008 remain unconfirmed; Phase 0 remains open.
+
+### Unit 6 mapping spike results
+
+- Added `education/spikes/unit-06/` with a synthetic fixture, mapping module, tests and README. Added implementation and Windows investigation reports.
+- Mapping tests: 16 passed, 0 failed. Related tests: 21 passed, 3 failed with sandbox TEMP; moving TEMP to the workspace gave 2 passed, 2 failed in rule-sources due to symlink EPERM.
+- No core, schema, runtime or template changes. Source verification and teacher authentication remain unimplemented. Linux/macOS and browser tests remain unrun.
 
 ## Reporting rule
 
