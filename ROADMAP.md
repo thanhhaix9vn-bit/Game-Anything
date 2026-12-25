@@ -16,6 +16,13 @@ integrating a production backend. Phase 0 remains open.
 - [x] Remove teacher-gated play from G1 and retain optional content review.
 - [ ] Obtain direct textbook review and unassisted learner usability observations.
 - [ ] Validate a second subject using the same logical contract and a suitable mechanic.
+- [x] Build G2 Ecosystem Keeper as a separate Biology simulation pilot, with
+      source-linked provisional knowledge, deterministic rules, local replay,
+      tests and desktop/mobile evidence. Subject validation and the default
+      persistent `ga hub` CLI smoke-test remain pending; the ephemeral GameHub
+      service launch passes. See the [G2 implementation report](docs/reports/G2_ECOSYSTEM_KEEPER_IMPLEMENTATION_REPORT.md).
+- [ ] Obtain a Biology teacher/subject-expert review and the actual assigned
+      Vietnamese learning source before treating G2's content mapping as validated.
 - [ ] Design and verify authenticated review and publication before public release.
 - [ ] Demonstrate source ingestion through a reviewed playable activity.
 - [x] Survey repository games/templates and review G1 gameplay, visual design,

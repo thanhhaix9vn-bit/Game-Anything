@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "contentStatus": "provisional-pending-teacher-review",
+  "subject": "Biology",
+  "learningObjectives": [
+    { "id": "ECO-01", "statement": "Explain how a change in one population can affect another population in a food web.", "status": "provisional" },
+    { "id": "ECO-02", "statement": "Use resource availability and habitat condition to predict population pressure over time.", "status": "provisional" },
+    { "id": "ECO-03", "statement": "Compare an ecosystem state across seasons and revise an intervention using observed evidence.", "status": "design-objective-pending-review" }
+  ],
+  "knowledge": [
+    {
+      "id": "ECO-K01",
+      "claim": "Populations in a community are connected through feeding relationships; a change in a population can affect populations that interact with it.",
+      "evidenceType": "source-backed-general-concept",
+      "source": { "identity": "OpenStax Biology 2e (2018)", "title": "45.6 Community Ecology", "url": "https://openstax.org/books/biology-2e/pages/45-6-community-ecology", "location": "Predator-prey interactions and population cycles", "repositoryPath": "games/ecology/design/knowledge.json#K1" },
+      "mappingStatus": "provisional; not validated against a Vietnamese textbook",
+      "mechanic": "Predator and herbivore populations respond to food availability and predation with a one-season lag."
+    },
+    {
+      "id": "ECO-K02",
+      "claim": "Population growth is limited by environmental resources; carrying capacity describes a population size an environment can support under given conditions.",
+      "evidenceType": "source-backed-general-concept",
+      "source": { "identity": "OpenStax Biology 2e (2018)", "title": "45.3 Environmental Limits to Population Growth", "url": "https://openstax.org/books/biology-2e/pages/45-3-environmental-limits-to-population-growth", "location": "Carrying capacity and logistic growth", "repositoryPath": "games/ecology/design/knowledge.json#K3" },
+      "mappingStatus": "provisional; not validated against a Vietnamese textbook",
+      "mechanic": "Herbivores consume vegetation; low vegetation constrains growth and can reduce habitat condition."
+    },
+    {
+      "id": "ECO-K03",
+      "claim": "Energy transfer between trophic levels is inefficient; less energy is available to organisms at higher trophic levels.",
+      "evidenceType": "source-backed-general-concept",
+      "source": { "identity": "National Geographic Society, Resource Library", "title": "Energy Flow and the 10% Rule", "url": "https://education.nationalgeographic.org/resource/energy-flow-and-10-percent-rule/", "location": "Energy transfer between trophic levels", "repositoryPath": "games/ecology/design/knowledge.json#K2" },
+      "mappingStatus": "provisional; game does not teach the 10% as a universal constant",
+      "mechanic": "Predator population response is smaller and delayed compared with available prey."
+    }
+  ],
+  "simulationAssumptions": [
+    { "id": "SIM-01", "statement": "The reserve is represented by vegetation, herbivore population, predator population, water and habitat meters on a 0–100 scale except populations.", "status": "fictional model parameter" },
+    { "id": "SIM-02", "statement": "One season uses a disclosed deterministic water-pressure forecast; no hidden random event changes a turn.", "status": "fictional model parameter" },
+    { "id": "SIM-03", "statement": "Vegetation recovery, grazing, population birth/loss and predator response use deliberately simplified equations in rules.js.", "status": "fictional model parameter; not a field prediction" },
+    { "id": "SIM-04", "statement": "Action costs and mission thresholds are game-balance choices, not conservation prescriptions.", "status": "fictional design choice" }
+  ],
+  "provenanceNote": "No Vietnamese Biology textbook, curriculum mapping or locally supplied source was present in the repository during implementation. The general concepts above are linked to public references but remain provisional for this product. A Biology teacher or subject expert must review the claims, wording, model and objective alignment before publication as validated educational content."
+}

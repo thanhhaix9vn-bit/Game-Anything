@@ -30,11 +30,37 @@ See the [G1 complete gameplay redesign report](docs/reports/G1_COMPLETE_GAMEPLAY
 for before/after design, per-mission mechanics, screenshots, compatibility,
 test results and remaining limitations.
 
+## Second-subject technical pilot
+
+- G2 Ecosystem Keeper is implemented as a separate playable Biology ecosystem
+  simulation package and selected in the local GameHub catalogue. It has a
+  deterministic seasonal model, visible state changes, three ordered goals,
+  independent interface/content/feedback languages, local pause/resume and
+  replay history. Its client records remain unverified claims.
+- G2 knowledge links to public OpenStax and National Geographic references
+  already cited by the original Ecology game's knowledge file. There is no
+  Vietnamese Biology textbook/source mapping in this package; G2 is explicitly
+  provisional pending teacher/subject-expert review. Simulation parameters are
+  marked as design assumptions, not scientific predictions or field advice.
+- Rule tests pass (10/10), and the Game-Anything `packageSafety` check passes.
+  The browser test passes onboarding, separate language
+  controls, keyboard action, reduced-motion, visible season changes, resume,
+  eight-season completion, local attempt preservation, replay, mobile overflow,
+  and GameHub iframe launch with 0 console/page errors. The default persistent
+  `ga hub` local-server command is blocked in this Windows environment by
+  `EPERM` on the preview-origin hard link. The harness player and i18n gates
+  report `NOT_RUN` because their configured Chromium headless shell binary is
+  not installed; the package's Playwright test passes using installed Chrome.
+
+See [G2 Ecosystem Keeper implementation report](docs/reports/G2_ECOSYSTEM_KEEPER_IMPLEMENTATION_REPORT.md),
+[teacher review guide](games/ecosystem-keeper/TEACHER_GUIDE.md), and
+[desktop/mobile gameplay captures](games/ecosystem-keeper/evidence/).
+
 ## Foundation and limits
 
 The Phase 0 survey, Unit 6 mapping and contract spikes are recorded in
 [historical reports](docs/architecture/HOME_LEARNING_ARCHITECTURE.md).
-The v1/v2 contracts remain experimental. G2, G3, Adventure, automated source
+The v1/v2 contracts remain experimental. G3, Adventure, automated source
 ingestion, AI generation, production publication and cross-device sync remain
 unimplemented. Phase 0 remains open. D-007 is Open, D-008 Proposed and D-009 Deferred.
 

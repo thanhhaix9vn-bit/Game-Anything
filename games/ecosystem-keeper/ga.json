@@ -1,0 +1,26 @@
+{
+  "id": "ecosystem-keeper",
+  "title": "Người gìn giữ hệ sinh thái",
+  "tagline": "Quan sát, thử nghiệm và giúp khu bảo tồn cân bằng qua nhiều mùa.",
+  "domain": "Biology · ecosystem relationships (provisional; teacher review pending)",
+  "genre": "turn-based ecosystem simulation and strategic management",
+  "knowledgeGoal": "Use food-web relationships, resource limits and habitat condition to reason about ecosystem change over time.",
+  "entry": "game/index.html",
+  "engine": "plain",
+  "version": "0.1.0",
+  "license": { "code": "MIT", "file": "LICENSE" },
+  "playerModes": ["single"],
+  "minutes": 15,
+  "viewport": { "width": 1440, "height": 900 },
+  "platforms": ["desktop", "phone"],
+  "orientation": "any",
+  "i18n": { "locales": ["vi", "en"], "default": "vi", "dir": "game/i18n" },
+  "play": {
+    "mode": "finite",
+    "steps": [
+      { "click": "#start", "expect": "Hành động mùa này" },
+      { "click": "[data-action=restore]", "expect": "Cây và sinh cảnh tăng, đổi lại nguồn nước giảm một ít." },
+      { "click": "#advance", "expect": "Điều gì đã đổi?" }
+    ]
+  }
+}
