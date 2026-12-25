@@ -1,148 +1,27 @@
-import { ACTIONS, applyAction, advanceSeason, claimedResult, createState, forecastFor, RULES_VERSION, CONTENT_REVISION } from './rules.js';
-import { UI, FEEDBACK, CONTENT } from './i18n.js';
+import { ACTIONS, TREND_FIELDS, addFoodWebEdge, addCauseNode, advanceSeason, canPlan, claimedResult, createState, lockPrediction, planAction, removeFoodWebEdge, selectCausePath, submitDiagnosis, submitFoodWeb, toggleEvidence, unplanAction, RULES_VERSION, CONTENT_REVISION } from './rules.js';
+import { FOOD_WEB, SCENARIOS, CAUSE_LABELS } from './challenges.js';
+import { UI, FEEDBACK } from './i18n.js';
 
-const $ = (id) => document.getElementById(id);
-const storePrefix = 'ga.ecosystem-keeper.home.v1:';
-const volatile = new Map();
-let uiLanguage = 'vi', contentLanguage = 'en', feedbackLanguage = 'vi';
-let state = null, attempt = null, paused = false;
-const buttons = [
-  ['restore','restore','🌱'],['water','waterAction','◉'],['protect','protect','⌁'],['reduce','reduce','↘']
-];
-const t = (key) => UI[uiLanguage][key] ?? key;
-const feedback = (key) => FEEDBACK[feedbackLanguage][key] ?? key;
-function getStored(key) {
-  if (volatile.has(key)) return volatile.get(key);
-  try { return localStorage.getItem(key); } catch { return null; }
-}
-function writeOnce(key, value) {
-  if (getStored(key) !== null) throw new Error('Attempt history records cannot be overwritten.');
-  const encoded = JSON.stringify(value);
-  volatile.set(key, encoded);
-  try { localStorage.setItem(key, encoded); } catch { $('actionHint').textContent = uiLanguage === 'vi' ? 'Không thể lưu bền vững trên thiết bị này. Giữ trang đang mở để tiếp tục.' : 'Persistent local storage is unavailable. Keep this page open to continue.'; }
-}
-function listKeys(prefix) {
-  const found = new Set([...volatile.keys()].filter(k=>k.startsWith(prefix)));
-  try { for (let i=0;i<localStorage.length;i++) { const key=localStorage.key(i); if(key?.startsWith(prefix))found.add(key); } } catch {}
-  return [...found];
-}
-function eventPrefix(id) { return `${storePrefix}attempt:${id}:event:`; }
-function readEventLog(id) {
-  return listKeys(eventPrefix(id)).map(key=>{try{return JSON.parse(getStored(key));}catch{return null;}}).filter(Boolean).sort((a,b)=>a.sequence-b.sequence);
-}
-function readAttempts() {
-  return listKeys(`${storePrefix}attempt:`).filter(key=>key.endsWith(':meta')).map(key=>{
-    try {
-      const meta=JSON.parse(getStored(key)), finalRaw=getStored(`${storePrefix}attempt:${meta.attemptId}:final`);
-      if(!finalRaw)return null;
-      const final=JSON.parse(finalRaw);
-      return {...meta,events:readEventLog(meta.attemptId),runtimeStatus:final.runtimeStatus,result:final.result,verification:final.verification};
-    } catch { return null; }
-  }).filter(Boolean).sort((a,b)=>a.createdAt.localeCompare(b.createdAt));
-}
-function persist() {
-  try { const encoded=JSON.stringify({ state, attemptId:attempt?.attemptId, paused, uiLanguage, contentLanguage, feedbackLanguage }); volatile.set(`${storePrefix}active`,encoded); localStorage.setItem(`${storePrefix}active`,encoded); }
-  catch { $('actionHint').textContent = uiLanguage === 'vi' ? 'Không thể lưu bền vững trên thiết bị này. Giữ trang đang mở để tiếp tục.' : 'Persistent local storage is unavailable. Keep this page open to continue.'; }
-}
-function nextAttemptId() { return `ek-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,7)}`; }
-function startRun() {
-  state = createState(nextAttemptId());
-  attempt = { attemptId: state.seed, rulesVersion: RULES_VERSION, contentRevision: CONTENT_REVISION, createdAt: new Date().toISOString(), events: [], verification: 'unverified-local-claim' };
-  writeOnce(`${storePrefix}attempt:${attempt.attemptId}:meta`, { attemptId:attempt.attemptId, rulesVersion:RULES_VERSION, contentRevision:CONTENT_REVISION, createdAt:attempt.createdAt });
-  paused = false;
-  $('welcome').hidden = true; $('game').hidden = false;
-  persist(); render();
-}
-function appendEvent(kind, detail) {
-  if (!attempt) return;
-  const sequence=attempt.events.length+1, event={ eventId:`${attempt.attemptId}:event:${sequence}`, sequence, kind, detail:structuredClone(detail), at:new Date().toISOString() };
-  writeOnce(`${eventPrefix(attempt.attemptId)}${String(sequence).padStart(8,'0')}:${event.eventId}`,event);
-  attempt.events.push(event);
-}
-function finalizeAttempt() {
-  const result = claimedResult(state);
-  attempt.runtimeStatus=state.status; attempt.result=result;
-  writeOnce(`${storePrefix}attempt:${attempt.attemptId}:final`,{attemptId:attempt.attemptId,runtimeStatus:state.status,result,verification:'unverified-local-claim',eventCount:attempt.events.length,finishedAt:new Date().toISOString()});
-  $('score').textContent = String(attempt.result.score);
-  $('endMessage').textContent = state.status === 'completed' ? t('complete') : t('ended');
-  $('endOverlay').hidden = false;
-}
-function action(name) {
-  try {
-    state = applyAction(state, name);
-    appendEvent('action', { action: name, knowledgeIds: ACTIONS[name].knowledge, state: structuredClone(state) });
-    $('actionHint').textContent = feedback(name);
-    persist(); render();
-  } catch { $('actionHint').textContent = uiLanguage === 'vi' ? 'Hành động này hiện chưa khả dụng.' : 'This action is unavailable right now.'; }
-}
-function advance() {
-  try {
-    state = advanceSeason(state);
-    appendEvent('season-advanced', { turn: state.turn, knowledgeIds:['ECO-K01','ECO-K02','ECO-K03'], result: state.lastReport, state: structuredClone(state) });
-    const r = state.lastReport;
-    $('reportText').textContent = feedback('season').replace('{v}', `${r.after.vegetation} (${r.after.vegetation-r.before.vegetation >= 0 ? '+' : ''}${r.after.vegetation-r.before.vegetation})`).replace('{h}', `${r.after.herbivores} (${r.after.herbivores-r.before.herbivores >= 0 ? '+' : ''}${r.after.herbivores-r.before.herbivores})`).replace('{p}', `${r.after.predators} (${r.after.predators-r.before.predators >= 0 ? '+' : ''}${r.after.predators-r.before.predators})`);
-    $('report').hidden = false;
-    persist(); render();
-    if (state.status !== 'playing') finalizeAttempt();
-  } catch { $('actionHint').textContent = uiLanguage === 'vi' ? 'Không thể chuyển mùa khi lượt đã kết thúc.' : 'This run has ended.'; }
-}
-function statCard(label, value, percent, icon, cls) {
-  return `<article class="meter-card ${cls}"><div class="meter-top"><span class="meter-icon">${icon}</span><span>${label}</span><b>${value}</b></div><div class="meter-track"><i style="--fill:${Math.max(2,Math.min(100,percent))}%"></i></div></article>`;
-}
-function sceneMarkup(s) {
-  const veg = s.vegetation, water = s.water, habitat = s.habitat;
-  const plantCount = Math.max(5, Math.round(veg / 5));
-  const trees = Array.from({ length: plantCount }, (_, i) => {
-    const x = 40 + (i * 61) % 610, y = 236 + (i * 27) % 65, h = 24 + ((i * 19) % 24) * veg / 100;
-    return `<g class="tree" style="--delay:${i*0.03}s"><path d="M${x} ${y}v${h*.42}" stroke="#503e2a" stroke-width="5"/><path d="M${x-14} ${y+5}q-4-17 14-25 19 8 13 25z" fill="${habitat<35?'#a57958':i%3===0?'#a9c77d':'#5c9a78'}" opacity="${.48+veg/190}"/></g>`;
-  }).join('');
-  const animalDots = (count, x0, y0, color, max, symbol) => Array.from({length:Math.min(max, Math.max(2,Math.ceil(count/4)))},(_,i)=>`<g class="animal" style="--delay:${i*.06}s" transform="translate(${x0+(i%5)*25} ${y0+Math.floor(i/5)*15})"><ellipse rx="8" ry="5" fill="${color}"/><circle cx="6" cy="-3" r="4" fill="${color}"/><path d="M-5 3v5m8-5v5" stroke="${color}" stroke-width="2"/><title>${symbol}</title></g>`).join('');
-  return `<svg viewBox="0 0 720 360" role="img" aria-label="Reserve ecology: ${veg} vegetation, ${s.herbivores} herbivores, ${s.predators} predators, water ${water}, habitat ${habitat}"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#bde2d5"/><stop offset="1" stop-color="#edf0d2"/></linearGradient><linearGradient id="lake" x2="0" y2="1"><stop stop-color="#68b3b1"/><stop offset="1" stop-color="#2f747b"/></linearGradient></defs><rect width="720" height="360" fill="url(#sky)"/><circle cx="586" cy="72" r="34" fill="#f3d67f" opacity=".86"/><path d="M0 198 144 76l142 132 130-146 168 148 136-102v130H0z" fill="#87a9a0" opacity=".75"/><path d="m0 224 155-105 152 125 134-115 151 119 128-100v212H0z" fill="#6e927a"/><path d="M0 245q142-34 270 4t238-4q112-42 212-2v117H0z" fill="${habitat<35?'#89734f':'#7ba866'}"/><path d="M${Math.max(140,600-water*3.1)} 360q50-58 78-112 35-38 76-8 43 27 102 18 62-6 99 20v82z" fill="url(#lake)" opacity="${.38+water/170}"/><path d="M0 292q90-27 178 3t173-6q100-26 180 8t189-2v65H0z" fill="${veg<25?'#ae9162':'#5e8c53'}"/>${trees}${animalDots(s.herbivores,370,252,'#f0ead7',15,'Herbivores')}${animalDots(s.predators,485,215,'#e29a67',8,'Predators')}<g class="water-glint" opacity="${water/130}"><path d="M443 279q36-9 72 0m-43 19q28-8 56 0" fill="none" stroke="#c7f4e1" stroke-width="3" stroke-linecap="round"/></g><rect x="0" y="0" width="720" height="360" fill="none" stroke="#fff" stroke-opacity=".23"/></svg>`;
-}
-function render() {
-  if (!state) return;
-  document.documentElement.lang = uiLanguage;
-  document.querySelectorAll('[data-ui]').forEach((el) => el.textContent = t(el.dataset.ui));
-  $('turn').textContent = String(Math.min(8, state.turn + 1));
-  $('forecast').textContent = t(forecastFor(state));
-  $('actionsLeft').textContent = String(state.actionsLeft);
-  $('statusText').textContent = state.status === 'playing' ? `${t('current')} · ${t('season')} ${state.turn + 1}` : t('endTitle');
-  $('meters').innerHTML = [statCard(t('vegetation'),state.vegetation,state.vegetation,'✿','plants'),statCard(t('herbivores'),state.herbivores,Math.min(100,state.herbivores*2),'⌁','herbivores'),statCard(t('predators'),state.predators,Math.min(100,state.predators*7),'◈','predators'),statCard(t('water'),state.water,state.water,'◉','water'),statCard(t('habitat'),state.habitat,state.habitat,'✳','habitat')].join('');
-  $('landscape').innerHTML = sceneMarkup(state);
-  $('actionGrid').innerHTML = buttons.map(([id,label,icon]) => `<button class="action-button" data-action="${id}" ${state.actionsLeft<1||state.usedActions.includes(id)?'disabled':''}><span class="action-icon">${icon}</span><span class="action-copy"><b>${t(label)}</b><small>${feedback(id)}</small></span><span class="action-cost">−1</span></button>`).join('');
-  document.querySelectorAll('[data-action]').forEach((b) => b.addEventListener('click', () => action(b.dataset.action)));
-  const lastAction=[...state.events].reverse().find(event=>event.kind==='action')?.action;
-  $('actionHint').textContent = lastAction ? feedback(lastAction) : state.actionsLeft ? t('firstHint') : t('noActions');
-  $('advance').disabled = state.status !== 'playing';
-  $('missions').innerHTML = ['m1','m2','m3'].map((key,i)=>`<li class="${state.objectives[i]?'done':''} ${i===0||state.objectives[i-1]?'':'locked'}"><span class="mission-check">${state.objectives[i]?'✓':i+1}</span><div><b>${t(key)}</b><p>${t(`${key}d`)}</p></div></li>`).join('');
-  const c = CONTENT[contentLanguage]; $('contentLabel').textContent = c.label; $('contentTitle').textContent = c.title; $('contentBody').textContent = c.body;
-  $('timeline').innerHTML = state.history.length ? state.history.slice(-5).map((h)=>`<div class="timeline-row"><span class="timeline-dot"></span><b>S${h.turn}</b><span>${t('vegetation')} ${h.after.vegetation} · ${t('herbivores')} ${h.after.herbivores}</span><small>${t(h.forecast)}</small></div>`).join('') : `<p class="empty-timeline">${t('firstHint')}</p>`;
-  $('seasonCount').textContent = `${state.history.length}/8`;
-  const runs=readAttempts().slice(-4).reverse();
-  $('attemptHistory').innerHTML=runs.length?runs.map((run,index)=>{const labels={restore:'restore',water:'waterAction',protect:'protect',reduce:'reduce'};const choices=run.events.filter(event=>event.kind==='action').map(event=>t(labels[event.detail.action]||event.detail.action));const shown=choices.slice(0,4).join(' → ')+(choices.length>4?` +${choices.length-4}`:'');return `<div class="attempt-row"><span>${t('run')} ${runs.length-index}</span><b>${run.result.score}/3</b><small>${t('vegetation')} ${run.result.finalState.vegetation} · ${t('herbivores')} ${run.result.finalState.herbivores} · ${t('predators')} ${run.result.finalState.predators}</small><small>${shown||t('noActions')}</small><small>${run.runtimeStatus==='completed'?t('complete'):t('ended')}</small></div>`}).join(''):`<p class="empty-timeline">${t('noRuns')}</p>`;
-  $('uiLang').value=uiLanguage; $('contentLang').value=contentLanguage; $('feedbackLang').value=feedbackLanguage;
-}
-function hydrate() {
-  try {
-    const data = JSON.parse(getStored(`${storePrefix}active`) || 'null');
-    if (data?.state && data.state.status === 'playing' && data.attemptId) {
-      state=data.state;
-      const meta=JSON.parse(getStored(`${storePrefix}attempt:${data.attemptId}:meta`)||'null');
-      if(!meta)throw new Error('Active run metadata is missing.');
-      attempt={...meta,events:readEventLog(data.attemptId),verification:'unverified-local-claim'};
-      paused=Boolean(data.paused);uiLanguage=data.uiLanguage||'vi';contentLanguage=data.contentLanguage||'en';feedbackLanguage=data.feedbackLanguage||'vi';$('welcome').hidden=true;$('game').hidden=false;
-    } else { uiLanguage=data?.uiLanguage||'vi';contentLanguage=data?.contentLanguage||'en';feedbackLanguage=data?.feedbackLanguage||'vi'; }
-  } catch { /* Corrupt local save starts a new expedition without changing older records. */ }
-}
-$('start').addEventListener('click', startRun);
-$('advance').addEventListener('click', advance);
-$('pause').addEventListener('click',()=>{paused=true;$('pauseOverlay').hidden=false;persist();});
-$('resume').addEventListener('click',()=>{paused=false;$('pauseOverlay').hidden=true;persist();});
-$('reportClose').addEventListener('click',()=>$('report').hidden=true);
-$('replay').addEventListener('click',()=>{ $('endOverlay').hidden=true; startRun(); });
-$('uiLang').addEventListener('change',(e)=>{uiLanguage=e.target.value;persist();if(state)render();else document.querySelectorAll('[data-ui]').forEach(el=>el.textContent=t(el.dataset.ui));});
-$('contentLang').addEventListener('change',(e)=>{contentLanguage=e.target.value;persist();if(state)render();});
-$('feedbackLang').addEventListener('change',(e)=>{feedbackLanguage=e.target.value;persist();if(state)render();});
-hydrate();
-if (state) { $('welcome').hidden=true;$('game').hidden=false;render();if(paused)$('pauseOverlay').hidden=false;if(state.status!=='playing')$('endOverlay').hidden=false; }
-else { $('welcome').hidden=false; document.querySelectorAll('[data-ui]').forEach(el=>el.textContent=t(el.dataset.ui)); }
+const $=id=>document.getElementById(id), prefix='ga.ecosystem-keeper.home.v2:', volatile=new Map();
+let ui='vi', content='en', feedback='vi', state=null, attempt=null, selectedFrom='',selectedTo='',selectedNode='';
+const t=k=>UI[ui][k]??k, fb=k=>FEEDBACK[feedback][k]??k, esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tr=(vi,en)=>content==='vi'?vi:en;
+function read(k){try{return localStorage.getItem(k)??volatile.get(k)??null}catch{return volatile.get(k)??null}}
+function writeOnce(k,v){if(read(k)!==null)throw Error('Immutable record exists');const raw=JSON.stringify(v);volatile.set(k,raw);try{localStorage.setItem(k,raw)}catch{}}
+function events(id){return Object.keys(localStorage).filter(k=>k.startsWith(`${prefix}attempt:${id}:event:`)).map(k=>{try{return JSON.parse(read(k))}catch{return null}}).filter(Boolean).sort((a,b)=>a.sequence-b.sequence)}
+function log(kind,detail){const sequence=attempt.events.length+1,e={eventId:`${attempt.id}:event:${sequence}`,sequence,kind,detail,at:new Date().toISOString()};writeOnce(`${prefix}attempt:${attempt.id}:event:${String(sequence).padStart(6,'0')}`,e);attempt.events.push(e);}
+function begin(){state=createState(`ek-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,7)}`);attempt={id:state.seed,events:[],createdAt:new Date().toISOString()};writeOnce(`${prefix}attempt:${attempt.id}:meta`,{attemptId:attempt.id,rulesVersion:RULES_VERSION,contentRevision:CONTENT_REVISION,createdAt:attempt.createdAt});$('welcome').hidden=true;$('game').hidden=false;save();render()}
+function save(){const v={state,attemptId:attempt?.id,ui,content,feedback};volatile.set(prefix+'active',JSON.stringify(v));try{localStorage.setItem(prefix+'active',JSON.stringify(v))}catch{}}
+function act(kind,detail,fn){try{state=fn();log(kind,detail);save();render()}catch(e){$('message').textContent=e.message}}
+function render(){if(!state)return;const s=SCENARIOS[state.chapter],f=content;document.documentElement.lang=ui;$('turn').textContent=`${state.turn+1} / ${state.chapterTurn+1} · ${s.level}`;$('budget').textContent=`${state.budget} · ${state.plan.reduce((n,id)=>n+ACTIONS[id].cost,0)} ${t('budget')}`;
+ const x=state.state;$('landscape').innerHTML=`<div class="eco-scene"><div class="eco-sun">☼</div><div class="eco-hill"></div><div class="eco-water" style="height:${Math.max(12,x.water)}%"></div><div class="eco-trees" style="opacity:${Math.max(.15,x.vegetation/100)}">♣ ♣ ♣ ♣ ♣ ♣ ♣</div><div class="eco-animals">🦌 ${x.deer}　🐇 ${x.hares}　🐺 ${x.wolves}</div></div>`;
+ $('meters').innerHTML=[['vegetation','🌿',x.vegetation],['deer','🦌',x.deer],['hares','🐇',x.hares],['wolves','🐺',x.wolves],['water','💧',x.water],['nutrients','◉',x.nutrients],['detritus','🍂',x.detritus],['decomposers','✳',x.decomposers],['habitat','⌂',x.habitat],['connectivity','↔',x.connectivity]].map(([k,icon,v])=>`<div class="meter-card"><b>${icon} ${t(k)}</b><strong>${v}</strong><progress max="100" value="${v}"></progress></div>`).join('');
+ $('challenge').innerHTML=`<p class="kicker">${s.level} · ${state.chapter+1}/3</p><h2>${esc(s.content[f].name)}</h2><p>${esc(s.content[f].brief)}</p><p><b>${t('goal')}:</b> ${esc(s.content[f].goal)}</p><p>${t('season')} ${state.chapterTurn+1} · ${s.forecast[state.chapterTurn]}</p>`;
+ const pane=$('interaction');pane.innerHTML=state.phase==='food-web'?webUI():state.phase==='diagnose'?diagnoseUI():state.phase==='plan'?planUI():state.phase==='prediction-locked'?`<h2>${t('predictionLocked')}</h2><button id="advance">${t('advance')}</button>`:`<h2>${t('finish')}</h2><p>${t('score')}: ${state.chapterResults.filter(c=>c.success).length}/3</p><button id="newRun">${t('newRun')}</button>`;
+ bind();$('history').innerHTML=state.history.slice(-8).map(h=>`<li>${h.chapter} · ${h.chapterTurn} · plants ${h.after.vegetation} / water ${h.after.water} · ${h.comparison.matches}/${h.comparison.total} ${fb('diagnosisRight')}</li>`).join('')||t('noRuns');$('message').textContent=state.lastReport?`${fb('outcome')}: ${Object.entries(state.lastReport.comparison.actual).map(([k,v])=>`${t(k)} ${t(v)}`).join(' · ')}. ${fb('notPrediction')}`:'';document.querySelectorAll('[data-ui]').forEach(el=>el.textContent=t(el.dataset.ui));$('uiLang').value=ui;$('contentLang').value=content;$('feedbackLang').value=feedback;}
+function webUI(){return `<h2>${t('phaseWeb')}</h2><p>${t('webIntro')}</p><div class="builder"><label>${t('from')} <select id="from"><option value="">—</option>${FOOD_WEB.nodes.map(n=>`<option>${n}</option>`).join('')}</select></label><label>${t('to')} <select id="to"><option value="">—</option>${FOOD_WEB.nodes.map(n=>`<option>${n}</option>`).join('')}</select></label><label>${t('relation')} <select id="kind"><option value="energy">${t('energy')}</option><option value="nutrient">${t('nutrient')}</option></select></label><button id="addEdge">${t('addLink')}</button></div><ul>${state.edges.map((e,i)=>`<li>${e.from} → ${e.to} (${e.kind}) <button data-rm="${i}">${t('remove')}</button></li>`).join('')}</ul><button id="checkWeb">${t('checkWeb')}</button><p>${state.webHint?t(`webHint${state.webHint}`):''}</p>`}
+function diagnoseUI(){const sc=SCENARIOS[state.chapter],chains=sc.chains||[sc.chain];return `<h2>${t('phaseDiagnose')}</h2><p>${esc(sc.content[content].question)}</p><h3>${t('evidence')}</h3>${sc.evidenceCards[content].map(([id,txt])=>`<label class="evidence"><input type="checkbox" data-evidence="${id}" ${state.evidence.includes(id)?'checked':''}> ${esc(txt)}</label>`).join('')}<h3>${t('causalChain')}</h3>${chains.length>1?chains.map((_,i)=>`<button data-path="${i}" class="${state.activePath===i?'selected':''}">${i===0?t('pathA'):t('pathB')}</button>`).join(''):''}<div class="builder"><select id="cause"><option value="">—</option>${sc.causalNodes.map(n=>`<option value="${n}">${esc(CAUSE_LABELS[content][n])}</option>`).join('')}</select><button id="addCause">${t('addCause')}</button></div><ol>${state.diagnosisPaths[state.chapter][state.activePath].map((n,i)=>`<li>${esc(CAUSE_LABELS[content][n])} <button data-cause-rm="${i}">${t('remove')}</button></li>`).join('')}</ol><button id="submitDiagnosis">${t('submitDiagnosis')}</button><button id="hint">${t('hint')} ${state.diagnosisHints}/3</button><p>${state.diagnosisHints?sc.hints[content][state.diagnosisHints-1]:''}</p>`}
+function planUI(){return `<h2>${t('phasePlan')}</h2><p>${t('planPrompt')}</p><p>${t('budget')}: ${state.budget} · ${t('actions')}: ${2-state.plan.length}</p><div class="action-grid">${Object.entries(ACTIONS).map(([id,a])=>`<button data-plan="${id}" ${canPlan(state,id)?'':'disabled'}>${t(id)} · ${a.cost}<small>${a.knowledge.join(', ')}</small></button>`).join('')}</div><p>${t('planned')}: ${state.plan.join(' → ')||t('noPlan')}</p>${state.plan.map(id=>`<button data-unplan="${id}">${t('unplan')} ${t(id)}</button>`).join('')}<h3>${t('prediction')}</h3>${TREND_FIELDS.map(k=>`<label>${t(k)} <select data-trend="${k}"><option value="up">${t('up')}</option><option value="steady">${t('steady')}</option><option value="down">${t('down')}</option></select></label>`).join('')}<label>${t('whyPrediction')} <select id="reason">${['resource','competition','predator','detritus','tradeoff'].map(k=>`<option value="${k}">${t(k)}</option>`).join('')}</select></label><button id="lock">${t('lockPrediction')}</button>`}
+function bind(){const q=id=>$(id);q('from')?.addEventListener('change',e=>selectedFrom=e.target.value);q('to')?.addEventListener('change',e=>selectedTo=e.target.value);q('addEdge')?.addEventListener('click',()=>act('edge',{from:selectedFrom,to:selectedTo},()=>addFoodWebEdge(state,{from:q('from').value,to:q('to').value,kind:q('kind').value})));document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>act('edge-removed',{index:+b.dataset.rm},()=>removeFoodWebEdge(state,+b.dataset.rm)));q('checkWeb')?.addEventListener('click',()=>act('web-checked',{},()=>{const r=submitFoodWeb(state);$('message').textContent=r.check.valid?t('webValid'):t('webInvalid');return r.state}));document.querySelectorAll('[data-evidence]').forEach(b=>b.onchange=()=>act('evidence',{id:b.dataset.evidence},()=>toggleEvidence(state,b.dataset.evidence)));q('cause')?.addEventListener('change',e=>selectedNode=e.target.value);q('addCause')?.addEventListener('click',()=>act('cause-added',{node:q('cause').value},()=>addCauseNode(state,q('cause').value)));document.querySelectorAll('[data-path]').forEach(b=>b.onclick=()=>act('path-selected',{path:+b.dataset.path},()=>selectCausePath(state,+b.dataset.path)));document.querySelectorAll('[data-cause-rm]').forEach(b=>b.onclick=()=>act('cause-removed',{},()=>{const sc=SCENARIOS[state.chapter],chains=sc.chains||[sc.chain];const p=[...state.diagnosisPaths[state.chapter][state.activePath]];p.splice(+b.dataset.causeRm,1);const copy=structuredClone(state);copy.diagnosisPaths[state.chapter][state.activePath]=p;return copy}));q('submitDiagnosis')?.addEventListener('click',()=>act('diagnosis-submitted',{},()=>{const r=submitDiagnosis(state);$('message').textContent=r.correct?t('diagnosisRight'):t('diagnosisWrong');return r.state}));q('hint')?.addEventListener('click',()=>{const sc=SCENARIOS[state.chapter];state=structuredClone(state);state.diagnosisHints=Math.min(3,state.diagnosisHints+1);log('hint',{level:state.diagnosisHints});save();render()});document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>act('plan',{action:b.dataset.plan},()=>planAction(state,b.dataset.plan)));document.querySelectorAll('[data-unplan]').forEach(b=>b.onclick=()=>act('unplan',{action:b.dataset.unplan},()=>unplanAction(state,b.dataset.unplan)));q('lock')?.addEventListener('click',()=>act('prediction-locked',{},()=>lockPrediction(state,{...Object.fromEntries([...document.querySelectorAll('[data-trend]')].map(e=>[e.dataset.trend,e.value])),reasonId:q('reason').value})));q('advance')?.addEventListener('click',()=>{state=advanceSeason(state);log('season-advanced',{turn:state.turn,lastReport:state.lastReport});save();render();if(state.status==='finished'){const result=claimedResult(state);writeOnce(`${prefix}attempt:${attempt.id}:final`,{attemptId:attempt.id,result,verification:'unverified-local-claim',finishedAt:new Date().toISOString()})}});q('newRun')?.addEventListener('click',begin)}
+function hydrate(){try{const d=JSON.parse(read(prefix+'active')||'null');if(d?.state?.status==='playing'&&d.attemptId){state=d.state;ui=d.ui||'vi';content=d.content||'en';feedback=d.feedback||'vi';attempt={id:d.attemptId,events:events(d.attemptId)};$('welcome').hidden=true;$('game').hidden=false;return true}}catch{}return false}
+document.querySelectorAll('[data-ui]').forEach(e=>e.textContent=t(e.dataset.ui));$('uiLang').onchange=e=>{ui=e.target.value;save();render()};$('contentLang').onchange=e=>{content=e.target.value;save();render()};$('feedbackLang').onchange=e=>{feedback=e.target.value;save();render()};$('start').onclick=begin;if(!hydrate()){$('welcome').hidden=false}else render();

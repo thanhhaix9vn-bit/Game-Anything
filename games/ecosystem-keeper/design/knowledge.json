@@ -31,6 +31,30 @@
       "source": { "identity": "National Geographic Society, Resource Library", "title": "Energy Flow and the 10% Rule", "url": "https://education.nationalgeographic.org/resource/energy-flow-and-10-percent-rule/", "location": "Energy transfer between trophic levels", "repositoryPath": "games/ecology/design/knowledge.json#K2" },
       "mappingStatus": "provisional; game does not teach the 10% as a universal constant",
       "mechanic": "Predator population response is smaller and delayed compared with available prey."
+    },
+    {
+      "id": "ECO-K04",
+      "claim": "Decomposers break down organic material and contribute to nutrient cycling; energy flow and nutrient cycling are different processes.",
+      "evidenceType": "source-backed-general-concept",
+      "source": { "identity": "OpenStax Biology 2e (2018)", "title": "46.1 Ecology of Ecosystems", "url": "https://openstax.org/books/biology-2e/pages/46-1-ecology-of-ecosystems", "location": "Food webs, detrital pathways and decomposers", "repositoryPath": "games/ecosystem-keeper/design/knowledge.json#ECO-K04" },
+      "mappingStatus": "provisional; not validated against a Vietnamese textbook",
+      "mechanic": "Retained litter enters a simplified detritus pool; nutrient response is delayed and parameterized for gameplay."
+    },
+    {
+      "id": "ECO-K05",
+      "claim": "Water and nutrient availability can limit ecosystem production and population growth.",
+      "evidenceType": "source-backed-general-concept",
+      "source": { "identity": "OpenStax Biology 2e (2018)", "title": "46.3 Biogeochemical Cycles", "url": "https://openstax.org/books/biology-2e/pages/46-3-biogeochemical-cycles", "location": "Water and nutrient cycles and human impacts", "repositoryPath": "games/ecosystem-keeper/design/knowledge.json#ECO-K05" },
+      "mappingStatus": "provisional; not validated against a Vietnamese textbook",
+      "mechanic": "Water and nutrient factors constrain plant regrowth using fictional thresholds."
+    },
+    {
+      "id": "ECO-K06",
+      "claim": "Habitat loss can affect biodiversity; the specific road-fragmentation narrative and movement effects in this game are design inferences, not a source-verified prediction.",
+      "evidenceType": "source-backed-general-concept-with-explicit-design-inference",
+      "source": { "identity": "OpenStax Biology 2e (2018)", "title": "47.3 Threats to Biodiversity", "url": "https://openstax.org/books/biology-2e/pages/47-3-threats-to-biodiversity", "location": "Habitat loss and effects on biodiversity", "repositoryPath": "games/ecosystem-keeper/design/knowledge.json#ECO-K06" },
+      "mappingStatus": "provisional; the scenario's corridor and movement causal chain requires teacher review",
+      "mechanic": "Connectivity is a fictional meter; the model does not represent species-specific movement or validate corridor outcomes."
     }
   ],
   "simulationAssumptions": [

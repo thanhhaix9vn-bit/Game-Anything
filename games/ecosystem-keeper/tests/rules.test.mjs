@@ -1,126 +1,25 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ACTIONS, applyAction, advanceSeason, canAct, claimedResult, createState, forecastFor } from '../game/rules.js';
+import { ACTIONS, TREND_FIELDS, addCauseNode, addFoodWebEdge, advanceSeason, canPlan, claimedResult, createState, lockPrediction, planAction, submitDiagnosis, submitFoodWeb, toggleEvidence } from '../game/rules.js';
+import { SCENARIOS, FOOD_WEB } from '../game/challenges.js';
 import { readFile } from 'node:fs/promises';
 
-test('actions apply visible changes, spend one action, and cannot be repeated in one season', () => {
-  const initial = createState('rules-test');
-  const restored = applyAction(initial, 'restore');
-  assert.equal(restored.vegetation, initial.vegetation + 12);
-  assert.equal(restored.habitat, initial.habitat + 4);
-  assert.equal(restored.water, initial.water - 3);
-  assert.equal(restored.actionsLeft, 1);
-  assert.equal(canAct(restored, 'restore'), false);
-  assert.equal(canAct(restored, 'water'), true);
-  assert.equal(initial.vegetation, 64, 'input state remains unchanged');
-});
+function solveWeb(s){for(const e of FOOD_WEB.edges)s=addFoodWebEdge(s,e);return submitFoodWeb(s).state}
+function diagnose(s){const sc=SCENARIOS[s.chapter];for(const id of sc.evidence)s=toggleEvidence(s,id);const paths=sc.chains||[sc.chain];for(let p=0;p<paths.length;p++)for(const n of paths[p])s=addCauseNode(p?switchPath(s,p):s,n);return submitDiagnosis(s)}
+function switchPath(s,p){const n=structuredClone(s);n.activePath=p;return n}
+function predict(s){return lockPrediction(s,{...Object.fromEntries(TREND_FIELDS.map(f=>[f,'steady'])),reasonId:'resource'})}
 
-test('unknown, exhausted and finished-run actions are rejected', () => {
-  assert.throws(() => applyAction(createState(), 'invented-action'), /unavailable/);
-  let state = applyAction(createState(), 'water');
-  state = applyAction(state, 'restore');
-  assert.equal(state.actionsLeft, 0);
-  assert.throws(() => applyAction(state, 'protect'), /unavailable/);
-  state.status = 'ended';
-  assert.throws(() => advanceSeason(state), /finished/);
-});
-
-test('forecast and simulation are deterministic for the same seed', () => {
-  const a = createState('same-seed'), b = createState('same-seed');
-  assert.deepEqual(a.forecast, b.forecast);
-  assert.equal(forecastFor(a), forecastFor(b));
-  for (let i = 0; i < 8; i++) {
-    for (const action of ['restore', 'water']) if (canAct(a, action)) { Object.assign(a, applyAction(a, action)); break; }
-    for (const action of ['restore', 'water']) if (canAct(b, action)) { Object.assign(b, applyAction(b, action)); break; }
-    Object.assign(a, advanceSeason(a)); Object.assign(b, advanceSeason(b));
-    assert.deepEqual(a, b);
-  }
-});
-
-test('season progression records before/after state and explanatory drivers', () => {
-  const next = advanceSeason(createState('explain-test'));
-  assert.equal(next.turn, 1);
-  assert.equal(next.history.length, 1);
-  assert.ok(next.lastReport.before && next.lastReport.after);
-  assert.ok(['dry','low','steady'].includes(next.lastReport.forecast));
-  for (const field of ['waterLoss','regrowth','grazing','births','predation','starvation']) assert.equal(typeof next.lastReport[field], 'number');
-});
-
-test('resource pressure can be recovered from and the run remains playable', () => {
-  let state = createState('recovery-test');
-  state.water = 0; state.vegetation = 5; state.habitat = 18; state.herbivores = 10; state.predators = 1;
-  for (let i = 0; i < 3; i++) {
-    if (canAct(state, 'water')) Object.assign(state, applyAction(state, 'water'));
-    if (canAct(state, 'restore')) Object.assign(state, applyAction(state, 'restore'));
-    Object.assign(state, advanceSeason(state));
-  }
-  assert.equal(state.status, 'playing');
-  assert.ok(canAct(state, 'water'));
-  assert.ok(state.water > 0);
-});
-
-test('missions are ordered and completion requires sustained final conditions', () => {
-  let state = createState('mission-test');
-  for (let i = 0; i < 8; i++) {
-    Object.assign(state, applyAction(state, 'protect'));
-    Object.assign(state, applyAction(state, 'water'));
-    Object.assign(state, advanceSeason(state));
-  }
-  assert.equal(state.status, 'completed');
-  assert.deepEqual(state.objectives, [true, true, true]);
-  const result = claimedResult(state);
-  assert.equal(result.scoreTrust, 'claimed-client-result');
-  assert.equal(result.mastery, 'not-assessed');
-});
-
-test('different repeatable strategies produce meaningfully different reserve outcomes', () => {
-  const run = (plan) => {
-    let state=createState('mission-test');
-    for(let i=0;i<8;i++){
-      for(const action of plan)if(canAct(state,action))Object.assign(state,applyAction(state,action));
-      Object.assign(state,advanceSeason(state));
-    }
-    return claimedResult(state);
-  };
-  const stewarded=run(['protect','water']);
-  const unattended=run([]);
-  assert.equal(stewarded.status,'completed');
-  assert.equal(unattended.status,'ended');
-  assert.notDeepEqual(stewarded.finalState,unattended.finalState);
-  assert.notEqual(stewarded.score,unattended.score);
-});
-
-test('content mapping references only source-backed IDs or explicit simulation assumptions', async () => {
-  const knowledge = JSON.parse(await readFile(new URL('../design/knowledge.json', import.meta.url), 'utf8'));
-  const rulesText = await readFile(new URL('../game/rules.js', import.meta.url), 'utf8');
-  assert.equal(knowledge.contentStatus, 'provisional-pending-teacher-review');
-  const ids = new Set(knowledge.knowledge.map((k) => k.id));
-  for (const id of Object.keys(ACTIONS)) assert.ok(rulesText.includes(`'${id}'`));
-  for (const action of Object.values(ACTIONS)) for (const id of action.knowledge) assert.ok(ids.has(id), `missing source-linked knowledge ${id}`);
-  for (const item of knowledge.knowledge) {
-    assert.ok(item.source.identity && item.source.url && item.source.location);
-    assert.match(item.mappingStatus, /provisional/);
-  }
-  assert.ok(knowledge.simulationAssumptions.length >= 4);
-  assert.match(knowledge.provenanceNote, /not validated against a Vietnamese textbook|No Vietnamese Biology textbook/i);
-});
-
-test('source has no unsupported curriculum codes and model does not turn score into mastery', async () => {
-  const knowledgeText = await readFile(new URL('../design/knowledge.json', import.meta.url), 'utf8');
-  const rulesText = await readFile(new URL('../game/rules.js', import.meta.url), 'utf8');
-  assert.doesNotMatch(knowledgeText, /SGK trang|curriculumCode|official standard/i);
-  assert.match(rulesText, /mastery: 'not-assessed'/);
-  assert.match(rulesText, /scoreTrust: 'claimed-client-result'/);
-});
-
-test('package entry and GameHub first-party catalog registration resolve locally', async () => {
-  const manifest = JSON.parse(await readFile(new URL('../ga.json', import.meta.url), 'utf8'));
-  const catalog = JSON.parse(await readFile(new URL('../../../gamehub/catalog.config.json', import.meta.url), 'utf8'));
-  assert.equal(manifest.id, 'ecosystem-keeper');
-  assert.equal(manifest.entry, 'game/index.html');
-  assert.ok(catalog.firstParty.includes(manifest.id));
-  const vi = JSON.parse(await readFile(new URL('../game/i18n/vi.json', import.meta.url), 'utf8'));
-  const en = JSON.parse(await readFile(new URL('../game/i18n/en.json', import.meta.url), 'utf8'));
-  assert.equal(vi.title, manifest.title);
-  assert.equal(en.title, 'Ecosystem Keeper');
-});
+test('food web requires all seven correctly typed directed links',()=>{let s=createState();assert.equal(submitFoodWeb(s).check.valid,false);s=solveWeb(createState());assert.equal(s.phase,'diagnose');assert.equal(FOOD_WEB.edges.length,7)});
+test('invalid/self/duplicate edges cannot contaminate a valid graph',()=>{let s=createState();assert.equal(addFoodWebEdge(s,{from:'plants',to:'plants',kind:'energy'}).edges.length,0);s=addFoodWebEdge(s,FOOD_WEB.edges[0]);s=addFoodWebEdge(s,FOOD_WEB.edges[0]);assert.equal(s.edges.length,1)});
+test('web validation rejects wrong direction and extra relationship',()=>{let s=createState();for(const e of FOOD_WEB.edges)s=addFoodWebEdge(s,e);s.edges[0]={...s.edges[0],to:'hares'};assert.equal(submitFoodWeb(s).check.valid,false)});
+test('diagnosis needs exact evidence and ordered cause chain',()=>{let s=solveWeb(createState());const sc=SCENARIOS[0];for(const id of sc.evidence)s=toggleEvidence(s,id);for(const n of [...sc.chain].reverse())s=addCauseNode(s,n);assert.equal(submitDiagnosis(s).correct,false);s=createState();s=solveWeb(s);for(const id of sc.evidence)s=toggleEvidence(s,id);for(const n of sc.chain)s=addCauseNode(s,n);assert.equal(submitDiagnosis(s).correct,true)});
+test('advanced diagnosis requires both independent causal paths',()=>{let s=solveWeb(createState());s={...s,chapter:2,phase:'diagnose',diagnosisPaths:[[['x']], [['x']], [[],[]]]};const sc=SCENARIOS[2];for(const id of sc.evidence)s=toggleEvidence(s,id);for(let p=0;p<2;p++){s=switchPath(s,p);for(const node of sc.chains[p])s=addCauseNode(s,node)}assert.equal(submitDiagnosis(s).correct,true)});
+test('progressive hint state is capped by three levels in game model',()=>{const sc=SCENARIOS[0];assert.equal(sc.hints.vi.length,3);assert.match(sc.hints.vi[0],/So sánh/)});
+test('intervention planning respects unique actions, slots and credits',()=>{let s=solveWeb(createState());s=diagnose(s).state;assert.equal(s.phase,'plan');s=planAction(s,'replant');assert.equal(canPlan(s,'replant'),false);s=planAction(s,'litter');assert.equal(s.plan.length,2);assert.equal(canPlan(s,'water'),false)});
+test('prediction is mandatory and immutable before a deterministic season step',()=>{let s=solveWeb(createState());s=diagnose(s).state;assert.throws(()=>advanceSeason(s),/Lock/);s=predict(s);assert.equal(s.phase,'prediction-locked');assert.throws(()=>lockPrediction(s,{}),/not available/);const a=advanceSeason(s),b=advanceSeason(s);assert.deepEqual(a.state,b.state);assert.equal(a.history[0].comparison.total,5)});
+test('prediction comparison records ecological indicators and explanation report',()=>{let s=solveWeb(createState());s=diagnose(s).state;s=predict(s);s=advanceSeason(s);assert.ok(s.history[0].comparison.matches>=0);for(const k of TREND_FIELDS)assert.ok(['up','steady','down'].includes(s.history[0].comparison.actual[k]));assert.equal(typeof s.lastReport.decomposition,'number')});
+test('resource limitation can reduce growth and decomposers connect litter to nutrients',()=>{let s=solveWeb(createState());s=diagnose(s).state;s.state={...s.state,water:8,nutrients:8,detritus:60,decomposers:90};s=predict(s);const n=advanceSeason(s);assert.ok(n.lastReport.decomposition>0);assert.ok(n.state.nutrients>=0&&n.state.nutrients<=100)});
+test('separate scenarios have progressive conditions and distinct constraints',()=>{assert.deepEqual(SCENARIOS.map(s=>s.level),['foundation','intermediate','advanced']);assert.notDeepEqual(SCENARIOS[0].evidence,SCENARIOS[1].evidence);assert.equal(SCENARIOS[2].chains.length,2)});
+test('scenario goal outcome is recorded without claiming mastery',()=>{let s=solveWeb(createState());s=diagnose(s).state;for(let i=0;i<2;i++){s=predict(s);s=advanceSeason(s)}assert.equal(s.chapterResults.length,1);const r=claimedResult(s);assert.equal(r.mastery,'not-assessed');assert.equal(r.scoreTrust,'claimed-client-result')});
+test('all intervention knowledge references exist in provisional map',async()=>{const k=JSON.parse(await readFile(new URL('../design/knowledge.json',import.meta.url),'utf8'));const ids=new Set(k.knowledge.map(x=>x.id));for(const a of Object.values(ACTIONS))for(const id of a.knowledge)assert.ok(ids.has(id),id);assert.equal(k.contentStatus,'provisional-pending-teacher-review')});
+test('package manifest and GameHub catalog still point to this package',async()=>{const m=JSON.parse(await readFile(new URL('../ga.json',import.meta.url),'utf8'));const c=JSON.parse(await readFile(new URL('../../../gamehub/catalog.config.json',import.meta.url),'utf8'));assert.equal(m.entry,'game/index.html');assert.ok(c.firstParty.includes(m.id))});

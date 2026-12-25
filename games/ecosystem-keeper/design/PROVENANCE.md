@@ -1,19 +1,20 @@
-# Ecosystem Keeper — source and design provenance
+# G2 content and model provenance
 
-This package was authored as a new game. It does not copy the original Ecology game's artwork or its interaction/gameplay implementation. The original `games/ecology/design/knowledge.json` is used only as a repository pointer to general public references and to document prior K1/K2/K3 concepts. The G2 vector landscape is generated from original inline SVG and CSS using state values.
+This package is an original game. Its landscape and interactions are generated locally; it does not copy G1 or `games/ecology/` gameplay/art. The knowledge map uses general public references and keeps stable IDs ECO-K01–ECO-K06. There is no Vietnamese textbook or local curriculum evidence in this repository, so every mapping remains provisional.
 
-## Educational sources
+## Public Biology references
 
-- OpenStax Biology 2e (2018), [45.6 Community Ecology](https://openstax.org/books/biology-2e/pages/45-6-community-ecology), predator–prey interaction and cycles. Repository antecedent: `games/ecology/design/knowledge.json#K1`.
-- OpenStax Biology 2e (2018), [45.3 Environmental Limits to Population Growth](https://openstax.org/books/biology-2e/pages/45-3-environmental-limits-to-population-growth), carrying capacity and logistic growth. Repository antecedent: `games/ecology/design/knowledge.json#K3`.
-- National Geographic Society, [Energy Flow and the 10% Rule](https://education.nationalgeographic.org/resource/energy-flow-and-10-percent-rule/), trophic energy transfer. Repository antecedent: `games/ecology/design/knowledge.json#K2`.
+- OpenStax Biology 2e (2018), [45.6 Community Ecology](https://openstax.org/books/biology-2e/pages/45-6-community-ecology), predator-prey interactions and population relationships (ECO-K01).
+- OpenStax Biology 2e (2018), [45.3 Environmental Limits to Population Growth](https://openstax.org/books/biology-2e/pages/45-3-environmental-limits-to-population-growth), resource limitation and carrying capacity (ECO-K02).
+- National Geographic Society, [Energy Flow and the 10% Rule](https://education.nationalgeographic.org/resource/energy-flow-and-10-percent-rule/), directional trophic energy transfer (ECO-K03). G2 does not represent the 10% rule as universal or calculate energy quantities.
+- OpenStax Biology 2e (2018), [46.1 Ecology of Ecosystems](https://openstax.org/books/biology-2e/pages/46-1-ecology-of-ecosystems), food/detrital webs and decomposers (ECO-K04).
+- OpenStax Biology 2e (2018), [46.3 Biogeochemical Cycles](https://openstax.org/books/biology-2e/pages/46-3-biogeochemical-cycles), water/nutrient cycles and impacts (ECO-K05).
+- OpenStax Biology 2e (2018), [47.3 Threats to Biodiversity](https://openstax.org/books/biology-2e/pages/47-3-threats-to-biodiversity), habitat loss and biodiversity (ECO-K06). The road, corridor and movement causal chain is an explicitly provisional design inference; the source does not validate the model outcome.
 
-These public references are not Vietnamese textbook evidence. No source passage or claim from the G1 Unit 6 materials is used. All three knowledge mappings are marked provisional pending Biology teacher/subject-expert review.
+## Fiction and simulation assumptions
 
-## Simulation and narrative
+Reserve 04, organisms, observations, weather records, evidence cards and scenario events are fictional. `game/rules.js` is authoritative for rules; its bounded 0–100 meters, seasonal forecasts, growth thresholds, predation, decomposition, action effects, budgets and goals are simplified gameplay parameters, not field measurements or scientific predictions. The scenarios restart from separate baselines. Succession and spatial movement are not simulated. Teacher review must confirm the challenge evidence and exact-chain grading before release.
 
-`games/ecosystem-keeper/game/rules.js` is the source of truth for simplified simulation behavior. `design/knowledge.json` separates source-linked general concepts from simulation assumptions. Reserve 04, season forecasts, action costs, mission labels and thresholds are fictional design elements. None should be presented as field data or an official recommendation.
+## Assets and services
 
-## Art and dependencies
-
-The landscape and dynamic plants/animals/water are inline SVG generated in `game/main.js`; UI icon marks are CSS/text symbols. No external asset service, image, font fetch, paid service or new dependency is used by the game. Browser automation uses the Playwright dependency already declared by the repository.
+The game uses local HTML/CSS/JavaScript and text symbols. No external asset, API, paid service or new dependency is used. Playwright browser tests rely on the repository's existing dependency and installed Chrome.

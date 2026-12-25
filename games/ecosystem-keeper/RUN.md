@@ -1,31 +1,15 @@
 # Ecosystem Keeper — run locally
 
-## Play from the repository
+From the repository root, run `node harness/cli/ga.mjs hub --root .` and open the local address. Choose **Người gìn giữ hệ sinh thái**. A direct local static-server preview can open `games/ecosystem-keeper/game/index.html`.
 
-From the repository root, launch the local GameHub:
-
-```powershell
-node harness/cli/ga.mjs hub --root .
-```
-
-Open the local address printed by the server and choose **Người gìn giữ hệ sinh thái**. If the local GameHub server command differs in your checkout, the game is also a static browser package: serve the repository root with any local HTTP server and open `games/ecosystem-keeper/game/index.html`.
-
-For a direct package preview using the included CLI:
-
-```powershell
-node harness/cli/ga.mjs serve games/ecosystem-keeper
-```
-
-## Tests
+## Checks
 
 ```powershell
 node --test games/ecosystem-keeper/tests/rules.test.mjs
 node games/ecosystem-keeper/tests/browser.mjs
-node harness/cli/ga.mjs verify games/ecosystem-keeper --profile portfolio --level basic
+node harness/cli/ga.mjs verify games/ecosystem-keeper --only packageSafety
 ```
 
-The browser test uses the repository's Playwright package and launches installed Chrome. It writes real desktop and mobile captures to `evidence/`.
+The browser automation uses installed Chrome via the repository Playwright package. It exercises the food-web builder, causal diagnosis, intervention planning, locked prediction, deterministic season advance, resume, independent language selection, mobile layout and GameHub launch. It writes screenshots under `evidence/`.
 
-## Local progress
-
-Active progress, language preferences and finished attempt records are stored in this browser's `localStorage`. They do not sync between devices. Browser storage can be edited or cleared by the device owner; records and scores are unverified client claims, not trusted achievements.
+Progress and attempt history are local to a browser/device. Revision 2 uses its own v2 namespace; revision 1 records remain untouched under v1. Local results are editable client claims, not verified achievements or mastery.

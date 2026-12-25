@@ -32,29 +32,28 @@ test results and remaining limitations.
 
 ## Second-subject technical pilot
 
-- G2 Ecosystem Keeper is implemented as a separate playable Biology ecosystem
-  simulation package and selected in the local GameHub catalogue. It has a
-  deterministic seasonal model, visible state changes, three ordered goals,
-  independent interface/content/feedback languages, local pause/resume and
-  replay history. Its client records remain unverified claims.
-- G2 knowledge links to public OpenStax and National Geographic references
-  already cited by the original Ecology game's knowledge file. There is no
-  Vietnamese Biology textbook/source mapping in this package; G2 is explicitly
-  provisional pending teacher/subject-expert review. Simulation parameters are
-  marked as design assumptions, not scientific predictions or field advice.
-- Rule tests pass (10/10), and the Game-Anything `packageSafety` check passes.
-  The browser test passes onboarding, separate language
-  controls, keyboard action, reduced-motion, visible season changes, resume,
-  eight-season completion, local attempt preservation, replay, mobile overflow,
-  and GameHub iframe launch with 0 console/page errors. The default persistent
-  `ga hub` local-server command is blocked in this Windows environment by
-  `EPERM` on the preview-origin hard link. The harness player and i18n gates
-  report `NOT_RUN` because their configured Chromium headless shell binary is
-  not installed; the package's Playwright test passes using installed Chrome.
+- G2 Ecosystem Keeper revision 2 retains its existing package and GameHub
+  integration and now requires food-web construction, evidence-backed causal
+  diagnosis, budgeted intervention planning, locked predictions, deterministic
+  season simulation and outcome comparison across three progressive fictional
+  cases. Revision 1 local records remain untouched in their separate storage
+  namespace. Client results are still unverified claims; mastery is not assessed.
+- The knowledge map retains ECO-K01–K03 and adds ECO-K04–K06 for detrital/nutrient
+  cycling, water/nutrient limits and habitat connectivity. OpenStax and National
+  Geographic public sources support general concepts only. No Vietnamese
+  textbook or local curriculum mapping is present; model equations, evidence,
+  scenario answer keys and intervention values remain provisional and need
+  Biology teacher/subject-expert review.
+- Revision 2 rule tests pass (14/14). Browser automation passes the game flow,
+  resume, independent locale controls, mobile layout and GameHub iframe with
+  zero JavaScript errors. `packageSafety` passes. Harness portfolio and i18n
+  verification are `NOT_RUN` because their configured Chromium headless shell is absent; the
+  separate Playwright test uses installed Chrome. Screenshots and details are
+  in the [deep redesign report](docs/reports/G2_ECOSYSTEM_KEEPER_DEEP_REDESIGN_REPORT.md).
 
-See [G2 Ecosystem Keeper implementation report](docs/reports/G2_ECOSYSTEM_KEEPER_IMPLEMENTATION_REPORT.md),
-[teacher review guide](games/ecosystem-keeper/TEACHER_GUIDE.md), and
-[desktop/mobile gameplay captures](games/ecosystem-keeper/evidence/).
+See the [G2 teacher review guide](games/ecosystem-keeper/TEACHER_GUIDE.md),
+[source and design provenance](games/ecosystem-keeper/design/PROVENANCE.md),
+and [gameplay evidence](games/ecosystem-keeper/evidence/).
 
 ## Foundation and limits
 
